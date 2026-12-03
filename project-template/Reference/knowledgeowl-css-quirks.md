@@ -616,7 +616,7 @@ This bites **two** text elements in practice: **headings** (a theme's `.document
 
 ### Editor Readability Guard (the canonical fix — paste whole into every build's Custom CSS)
 
-This is **mandatory in every build** (see `CLAUDE-RULES.md` → "Editor Readability Guard"). It's editor-only and provably safe — `fr-view` / `fr-editor-svelte` / `cke_editable` exist **only** inside the editor iframe, never on public pages or in PDF — so it cannot touch the live site. Literal hex on purpose: the guard's job is to be readable no matter what a theme has done to the `:root` tokens, and it must not depend on anything in Custom `<head>`, which the iframe never loads. Only change the hexes if a KB's editor canvas is intentionally not the default white.
+This is **mandatory in every build** (see `CLAUDE-RULES.md` → "Editor Readability Guard", which has one exception, for a returning project's older theme). It's editor-only and provably safe — `fr-view` / `fr-editor-svelte` / `cke_editable` exist **only** inside the editor iframe, never on public pages or in PDF — so it cannot touch the live site. Literal hex on purpose: the guard's job is to be readable no matter what a theme has done to the `:root` tokens, and it must not depend on anything in Custom `<head>`, which the iframe never loads. Only change the hexes if a KB's editor canvas is intentionally not the default white.
 
 ```css
 /* ── EDITOR READABILITY GUARD — keep readable text on the white Froala canvas ──

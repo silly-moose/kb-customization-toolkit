@@ -88,7 +88,7 @@ These are the gates that must not be skipped. Each has a full section below or i
 |---|---|---|
 | **Content-level CSS audit** | First session, during baseline capture | Check Library > Snippets *and* one or two rendered articles for `<style>` / `<script>` and record it in `# Baseline`. Content-level CSS loads *after* Custom CSS and outranks the theme, so "the Custom CSS is stock" proves nothing — step 2 above, and quirks §47 |
 | **Color-Change Checkpoint** | Every version; the reconcile matters when a version adds or changes a color value | Reconcile against Style Settings, state the table, and contrast-check every token that colors text — "Style Settings Colors" below |
-| **Editor Readability Guard** | Every build | The guard block must be present in Custom CSS, and verified with the editor-simulation harness *before* deploying — "Editor Readability Guard" below |
+| **Editor Readability Guard** | Every build | The guard block must be present in Custom CSS (one exception, for a returning project's older theme), and verified with the editor-simulation harness *before* deploying — "Editor Readability Guard" below |
 | **Mockup match** | Before handing over a version built to match a mockup | Exact values read in the browser, side-by-side compare, fix and repeat; state what's left. "Matching a Mockup" below |
 | **Pre-deploy selector diff** | Before any deploy that changes Custom CSS | Set-difference the selectors so a customer's hand-added rule can't vanish silently. `kb_io.py plan` runs it and prints the count; state it. "Deployment Instructions" below |
 | **Save gate and read-back** | Every Style page save (the user saves widget and chatbot CSS on their own pages, from the CHANGES file's Manual Steps) | The gate armed by `stage()` must pass, and the read-back (`unpack --expect`) must say PASS; state it, e.g. "Read-back PASS: 12 fields, settings, one new save". "Capture & Deploy" below |
@@ -395,12 +395,21 @@ rules don't apply — is quirk #28; don't restate it, link it.**
 the canonical, copy-whole block in `Reference/knowledgeowl-css-quirks.md` §28. It is
 **editor-only and provably safe** (`fr-view` / `fr-editor-svelte` / `cke_editable` exist only
 inside the editor iframe — never on public pages or in PDF), so it never affects the live
-site. Keep it even when in doubt; the cost of having it is zero.
+site. Outside the exception below, keep it even when in doubt.
 
 **Why a rule and not just the baseline:** the guard ships inside the toolkit's Minimalist file
 (`minimalist-theme-defaults/custom-css.css`), but a baseline captured
 from a live KB never has it, because KO's own stock Custom CSS does not include it. So v1 of
 every build adds it unless it is already there; this rule is what guarantees that.
+
+**One exception: a returning project whose live Custom CSS has no guard** (a theme shipped
+before this rule). There the editor already shows the theme's own heading and link colors, and
+adding the guard turns headings near-black and links blue in the editor: a change authors notice
+that the brief didn't ask for. So run the harness on the version anyway. If any heading or link
+fails, add the guard. If all pass, leave it out, record "Editor Readability Guard: absent,
+harness passed YYYY.MM.DD" under Project Notes in `.claude/rules/project.md`, and say so to the
+user in one line. The exception ends at the first version that adds or changes a text color: add
+the guard then, and tell the customer how editor headings and links will change.
 
 **Folded into the Color-Change Checkpoint:** whenever a version adds or changes a **text**
 color (heading, link, body, or a `--text-*` token), as part of that checkpoint **confirm the
