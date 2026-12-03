@@ -113,7 +113,7 @@ Every session, Claude adds any **suggest-only** improvement ideas — things tha
 
 At **project closeout**, Claude reviews and de-dupes `AWAITING REVIEW`. Chad reviews the items, applies the good ones to the toolkit (Claude can make the edits in a toolkit-repo session), moves each into `APPLIED` / `DECLINED` / `DEFERRED`, and pushes — and because `CLAUDE-RULES.md` and the CSS reference docs are re-fetched from GitHub every session, accepted changes reach the whole team automatically on their next session.
 
-Teammates other than Chad don't have the central log. On a KnowledgeOwl teammate's Mac, Claude adds the same entries to a shared Asana task named in the `ko` plugin's `/ko:kb-toolkit-build` skill, and Chad's triage moves them into the log. Anyone else's Claude flags the friction in the conversation and suggests sharing it with Chad in Slack.
+Teammates other than Chad don't have the central log. On a KnowledgeOwl teammate's Mac, Claude adds the same entries to a shared Asana task named in the `ko` plugin's `/ko:kb-toolkit-build` skill, and Chad's triage moves them into the log. Anyone else's Claude flags the friction in the conversation only, and it isn't collected.
 
 ---
 
