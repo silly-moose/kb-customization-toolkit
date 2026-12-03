@@ -351,6 +351,8 @@ Different page types get different high-level classes applied to the `body` elem
 
 The body class is assembled as `hg-site [theme] [page-name] [layout] [toc]` (`site-wrapper.phtml`), with `page-name` coming from `HelpController::__pageName`. **The prefix is inconsistent** — most pages are `hg-`, but 404 and manage-subscriptions are `ko-`, and the restricted-access page gets none at all. Don't guess a class from the page's name; check this table.
 
+**The contact form's three steps share `hg-contact-page`** (`HelpController`). `contact-us` is a one-field form that posts to `contact-feedback`; only `contact-feedback` has `form#ko-contact-form`, holding `.recommended-container` (suggested articles: `li > h4 > a.suggested-article` plus `.hg-date`) and `.hg-contact-form-container`; `contact-successful` follows. `.hg-contact-page:has(#ko-contact-form)` scopes a rule to the second step. On a Zendesk KB with the Priority field on, that field is a Bootstrap `.form-group.col-lg-4` (floated, a third wide from 1200px) followed by a `<div style="clear:both;">`, which takes a cell of its own if the container becomes a grid (`contact-feedback.phtml`).
+
 ```css
 /* Target only article pages (exclude categories) */
 body.hg-article-page:not(.hg-category-page) .some-element { ... }

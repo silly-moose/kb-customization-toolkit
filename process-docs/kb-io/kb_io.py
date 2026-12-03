@@ -958,6 +958,14 @@ class Toolkit:
         return None
 
 
+def rem_counts(css):
+    """How many times each rem length occurs in CSS, leaving out comments."""
+    counts = {}
+    for r in re.findall(r'(?<![\w.-])\d*\.?\d+rem\b', re.sub(r'/\*.*?\*/', '', css, flags=re.S)):
+        counts[r] = counts.get(r, 0) + 1
+    return counts
+
+
 def make_build(key, fn, target, vdir, live_text, src, toolkit):
     """A build of target, as (entry, typed parts that go by put(), bytes to send, a description,
     whether it draws on the live text alone), or None when nothing reachable is worth reusing.
@@ -1209,7 +1217,9 @@ def cmd_plan(a):
         if len(weighed) > 1:
             lines.append('  weighed, in bytes to send: ' + ', '.join(weighed))
         if key == 'css':
-            rem = re.findall(r'(?<![\w.-])\d*\.?\d+rem\b', target)
+            # Only rem this version adds: rem the live field already holds, or in a comment, is not its doing.
+            had = rem_counts(norm(source_text(have, sources[0]))) if sources else {}
+            rem = [r for r, n in rem_counts(target).items() for _ in range(n - had.get(r, 0))]
             if rem:
                 lines.append(f'WARNING: Custom CSS uses rem {len(rem)} time{"s" if len(rem) != 1 else ""} '
                              f'({", ".join(sorted(set(rem))[:6])}); 1rem is 10px on KO reader pages, not 16px '
