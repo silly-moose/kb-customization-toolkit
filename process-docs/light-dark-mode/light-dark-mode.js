@@ -43,7 +43,7 @@
 
   var framed = false;
   try { framed = window.self !== window.top; } catch (e) { framed = true; }
-  var pinned = framed && FRAMES === 'base';  /* widget and Style page preview: the default mode, no switch */
+  var pinned = framed && FRAMES === 'base';  /* widget and Style page preview: light (dark when the default is dark), no switch */
   if (pinned) root.classList.add('kb-theme-framed');
 
   /* ---- 1. Which mode ---- */

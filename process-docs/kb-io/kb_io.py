@@ -924,8 +924,9 @@ def kb_text(pid, key, fn, h, have):
 
 class Toolkit:
     """Toolkit files a build can fetch: each local copy is matched to the toolkit's file at one of
-    its last ten commits on main by SHA-256, the same check `inject` makes. Matches are kept in
-    work/toolkit-pins.json, since a file at a commit never changes."""
+    its last ten commits on main by SHA-256 (`inject` checks its helper the same way, against the
+    last commit only). Matches are kept in work/toolkit-pins.json, since a file at a commit never
+    changes."""
 
     def __init__(self):
         self.pins = load_json(WORK / 'toolkit-pins.json', missing={})
