@@ -131,7 +131,7 @@ Every piece carries the hash of its own text, the page checks each fetched file 
 
 ### 2. Ask
 
-Show the yes-request in the conversation and wait for a clear yes. One yes covers one listed deploy to one KB. The exception is a standing yes for a sandbox, which covers each new version's deploy to that sandbox for the rest of the session; show the yes-request as the record and go ahead (`CLAUDE-RULES.md`, "Capture & Deploy", has what it never covers). Ask the user to close any other Style tab for that KB first, because the last save wins and an old tab can undo this one later.
+Show the yes-request in the conversation and wait for a clear yes. One yes covers one listed deploy to one KB. The exception is a standing yes for a sandbox, which covers each new version's deploy to that sandbox for the rest of the session (a trial KB holding none of the prospect's own content yet counts as a sandbox); show the yes-request as the record and go ahead (`CLAUDE-RULES.md`, "Capture & Deploy", has what it never covers). Ask the user to close any other Style tab for that KB first, because the last save wins and an old tab can undo this one later.
 
 ### 3. Stage and save
 

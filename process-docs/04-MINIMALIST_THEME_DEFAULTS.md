@@ -102,13 +102,13 @@ The defaults cover the 12 code files. On a genuinely fresh KB the *rest* of the 
 
 ### Deliberately discarding a throwaway theme
 
-A sandbox often already carries a trial-era or pre-sales first-pass theme that the build is meant to replace. That's a legitimate restart-from-stock case — but don't bulldoze it silently. Ask which the user wants:
+A sandbox often already carries a trial-era or pre-sales first-pass theme that the build is meant to replace. That's a legitimate restart-from-stock case, but don't bulldoze it silently. The default, taken without asking, is the normal capture: it keeps the old theme as the rollback point at no cost, and v1 starts from the stock code. The other options, for when the person asks for one:
 
 | Option | When it fits |
 |---|---|
 | **Capture the live code as a true rollback point** (normal path) | Any chance someone wants the old theme back, or it's on a live KB |
 | **Use the Minimalist defaults as the baseline** | A sandbox throwaway nobody will miss — cleanest start |
-| **Defaults as baseline, old theme archived in `Reference/`** | Recommended default for a throwaway: costs one file, keeps the option to look back |
+| **Defaults as baseline, old theme archived in `Reference/`** | A throwaway the person wants gone from the version history: costs one file, keeps the option to look back |
 
 Either defaults route carries the Style-Settings consequence flagged in `CLAUDE-RULES.md` → "Fresh or Stock-Minimalist Builds": read the live Style Settings before v1, or the Color-Change Checkpoint has nothing real to compare against.
 

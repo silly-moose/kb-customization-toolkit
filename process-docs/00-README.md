@@ -20,7 +20,7 @@ Use this when you're starting work on a customer's knowledge base for the first 
 4. **Rename** the inner `TEMPLATE-no-changes` folder to today's date: `YYYY.MM.DD-no-changes` (e.g., `2026.02.06-no-changes`)
 5. **Fill in** `.claude/rules/project.md` with the customer name and KB
 6. **Drop reference materials** (e.g., screenshots, mockups, emails, Asana tasks, assets) into the `Reference/` folder
-7. **Optional: Download the customer's marketing site** using the Save All Resources Chrome extension and add it to the `Reference/` folder. Claude can read the HTML/CSS to match their brand exactly
+7. **Nothing to download yourself:** Claude fetches the customer's stylesheets, logo and images from their site into `Reference/` as it needs them, without asking. (Optional: a Save All Resources capture of the site, 01 §4, still helps when the site builds its styles with JavaScript.)
 8. **Open Claude Code in the KB's project folder and paste:**
    ```
    Use the browser pane in the Claude app, not Chrome. Capture the baseline for [customer name]'s KB at [KB URL], then build what the brief in Reference/ asks for (ask me if there isn't one) and stop when the first version is ready to deploy.
