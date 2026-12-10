@@ -692,7 +692,7 @@ Default hex values for a stock (uncustomized) **Minimalist** theme KB, from Cust
 | Default category icon colors — Icon color | `#69b2f0` |
 | Default category icon colors — Icon background | `#ffffff` |
 
-*Verified against an uncustomized Minimalist trial KB (2026-06) **and** against the code defaults in `Model_Theme::defaultTheme()` (`service/models/Theme.php`, re-checked 2026-09-04), which match exactly (internal keys: `header`, `headerText`, `headers`, `content`, `bodyText`, `accent`, `categoryIcon`, `categoryIconBackground`; there's also `window: #757575`, the backdrop color, not exposed as a Minimalist swatch). The same method seeds the fonts (**body Lato 16px / 400, title Lato 48px / 700**), `layout: 2column`, `toc_behavior: open-inside`, and the Custom CSS template. Classic and Modern themes have different defaults. A per-project record of the customer's actual values lives in each project's `style-settings-colors.md`.*
+*Verified against an uncustomized Minimalist trial KB (2026-06) **and** against the code defaults in `Model_Theme::defaultTheme()` (`service/models/Theme.php`, re-checked 2026-12-10), which match exactly (internal keys: `header`, `headerText`, `headers`, `content`, `bodyText`, `accent`, `categoryIcon`, `categoryIconBackground`; there's also `window: #757575`, the backdrop color, not exposed as a Minimalist swatch). The same method seeds the fonts (**body Lato 16px / 400, title Lato 48px / 700**), `layout: 2column`, `toc_behavior: open-inside`, and the Custom CSS template. Classic and Modern themes have different defaults. A per-project record of the customer's actual values lives in each project's `style-settings-colors.md`.*
 
 ---
 

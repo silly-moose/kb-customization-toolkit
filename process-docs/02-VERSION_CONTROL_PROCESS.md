@@ -198,6 +198,7 @@ The `current-state` folder should include a `CHANGES_FROM_v[last].md` file (e.g.
 
 Claude writes it from `unpack`'s report, which names every live field and Style Setting that matches no local file and which version the others match. The CHANGES file should:
 - List which files differ and summarize what changed
+- Give the save times and authors `unpack` prints (the time only, for the current save), never guessed
 - Note that these changes were **not made through this system** — they were discovered during the current-state snapshot, and their origin (customer, teammate, direct KO edit) may be unknown
 - Use the summary section to flag anything unexpected or potentially problematic
 

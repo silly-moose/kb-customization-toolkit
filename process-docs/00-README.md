@@ -20,12 +20,12 @@ Use this when you're starting work on a customer's knowledge base for the first 
 4. **Rename** the inner `TEMPLATE-no-changes` folder to today's date: `YYYY.MM.DD-no-changes` (e.g., `2026.02.06-no-changes`)
 5. **Fill in** `.claude/rules/project.md` with the customer name and KB
 6. **Drop reference materials** (e.g., screenshots, mockups, emails, Asana tasks, assets) into the `Reference/` folder
-7. **Nothing to download yourself:** Claude fetches the customer's stylesheets, logo and images from their site into `Reference/` as it needs them, without asking. (Optional: a Save All Resources capture of the site, 01 §4, still helps when the site builds its styles with JavaScript.)
+7. **Nothing to download yourself:** Claude fetches the customer's stylesheets, logo and images from their site into `Reference/` as it needs them, without asking. (Optional: a Save All Resources capture of the site, 01 §4, still helps when the site loads its stylesheets with JavaScript.)
 8. **Open Claude Code in the KB's project folder and paste:**
    ```
    Use the browser pane in the Claude app, not Chrome. Capture the baseline for [customer name]'s KB at [KB URL], then build what the brief in Reference/ asks for (ask me if there isn't one) and stop when the first version is ready to deploy.
    ```
-   To have Claude deploy each version to a sandbox without waiting for your yes, add `Deploy to the sandbox as you go.` Deploys to the live KB always wait for your yes.
+   To have Claude deploy each version to a sandbox without waiting for your yes, add `Deploy to the sandbox as you go.` Deploys to a live KB with the customer's own content always wait for your yes.
 9. **Sign in to KnowledgeOwl when Claude asks**, in the browser pane inside the Claude app. KO staff: use Super Admin "log in as" a user with Style admin rights, because every save is credited to whoever is signed in. Claude never types credentials.
 
 Claude then captures the baseline itself: all 12 Customize > Style fields, the legacy homepage field, the Style Settings and HTML snapshots of the homepage and an article, each checked against the live KB. It also audits content-level CSS (Library > Snippets *and* a rendered article or two, because a `<style>` block in page content loads after Custom CSS and can override the theme), records the one-time facts under `# Baseline` in `.claude/rules/project.md`, and locks the folder. How it works: `05-BROWSER_CAPTURE_AND_DEPLOY.md`. After that it works through the brief without stopping, except to sign in, for files only you can upload, and for your yes before each save (`CLAUDE-RULES.md`, "When to Stop and Ask").
@@ -151,7 +151,7 @@ The template repo (https://github.com/silly-moose/kb-customization-toolkit) is o
 | `05-BROWSER_CAPTURE_AND_DEPLOY.md` | How Claude captures a KB and deploys versions through the built-in browser: sign-in, the yes before each save, the save gate and read-back, uploads, and the manual path. The helpers it uses are in `kb-io/` |
 | `06-PAGE_COVERAGE.md` | Every page and surface a reader can reach, what styles each (Custom CSS, Widget settings, AI chatbot branding, PDF settings), and the check that finds the unbranded ones. `kb-io/page-audit.js` runs the scan |
 | `editor-simulation/` | A ready-made harness that reproduces the article editor's CSS cascade locally, so the mandatory Editor Readability Guard can be verified **before** deploying instead of eyeballed after. Start at its `README.md`. |
-| `accessibility/` | The shared reader-side accessibility layer (WCAG 2.2 AA): a script for Custom `<head>`, a CSS section, the template edits, and a table of what KnowledgeOwl's own accessibility release covers. Every build adopts it in its first version. |
+| `accessibility/` | The shared reader-side accessibility layer (WCAG 2.2 AA): a script for Custom `<head>`, a CSS section, the template edits, and a table of what KnowledgeOwl's own accessibility release covers. Every build adopts it in its first version, with the exceptions in CLAUDE-RULES "Mandatory Checks". |
 | `guided-paths/` | Guided paths (decision trees): a script and CSS that turn an ordinary article into a step-by-step path, author articles to load into the KB, and how to adopt and brand it. Opt-in, for customers who ask for guided paths or decision trees. |
 | `light-dark-mode/` | A reader light/dark mode: a script that picks the mode before the page draws and adds a "Dark mode" switch, CSS that darkens KnowledgeOwl's components, and the AI chatbot window's dark styles. The editor, PDFs and print stay light. Opt-in, for customers who ask for dark mode. |
 

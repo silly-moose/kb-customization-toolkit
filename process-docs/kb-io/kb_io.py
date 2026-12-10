@@ -1202,6 +1202,8 @@ def cmd_plan(a):
                         f'or rerun with --overwrite {key} once the user has approved replacing it. If this project '
                         'saved it after `have` last ran, run `have` again first.')
             continue
+        # The live text: a local file, or for an approved overwrite the copy the last unpack kept.
+        live_text = norm(source_text(have, sources[0])) if sources else kb_text(live.get('pid', ''), key, fn, live_h, have)
         entry, how, weighed = None, '', []
         if src_live and src_live['fields'].get(key, {}).get('h') == th:
             entry = {'via': 'from', 'pid': src_live['pid'], 'to': th}
@@ -1266,29 +1268,32 @@ def cmd_plan(a):
             lines.append('  weighed, in bytes to send: ' + ', '.join(weighed))
         if key == 'css':
             # Only rem this version adds: rem the live field already holds, or in a comment, is not its doing.
-            had = rem_counts(norm(source_text(have, sources[0]))) if sources else {}
+            had = rem_counts(live_text) if live_text is not None else {}
             rem = [r for r, n in rem_counts(target).items() for _ in range(n - had.get(r, 0))]
             if rem:
                 lines.append(f'WARNING: Custom CSS uses rem {len(rem)} time{"s" if len(rem) != 1 else ""} '
                              f'({", ".join(sorted(set(rem))[:6])}); 1rem is 10px on KO reader pages, not 16px '
                              '(quirks-doc 52). Use px or em.')
-        if key == 'css' and sources:
-            dropped = sorted(selectors(norm(source_text(have, sources[0]))) - selectors(target))
-            base_n = len(selectors(norm(source_text(have, sources[0]))))
+        if key == 'css' and live_text is not None:
+            dropped = sorted(selectors(live_text) - selectors(target))
+            base_n = len(selectors(live_text))
             lines.append(f'Selector check: {len(dropped)} of {base_n} live selectors dropped'
                          + (': ' + '; '.join(dropped[:15]) + (' ...' if len(dropped) > 15 else '') if dropped else ''))
+        elif key == 'css':
+            lines.append('Selector check: NOT RUN, the live Custom CSS text is not on disk; read it again with '
+                         'have omitted for css, unpack, and plan again')
         # Only links the version adds: one the live text already holds is not this version's doing,
         # and can be another account's public file, which still returns 200.
         app_link = r'/app/image/id/[0-9a-f]{24}/'
         new_app = set(re.findall(app_link, target)) - \
-            (set(re.findall(app_link, source_text(have, sources[0]))) if sources else set())
+            (set(re.findall(app_link, live_text)) if live_text is not None else set())
         if secured and new_app:
             lines.append(f'WARNING: {label} adds {len(new_app)} File Library link{"s" if len(new_app) != 1 else ""} '
                          'by the public /app/image/ address, but the live theme uses /files/ links (Image / file '
                          'security is on), and the public links return 401. Take the /files/ addresses from the '
                          'live text (quirks-doc 60).')
         image_ref = r'/(?:app/image/id/[0-9a-f]{24}/n|files/[0-9a-f]{24}/[0-9a-f]{24})/[^\s"\')]+'
-        before = set(re.findall(image_ref, source_text(have, sources[0]))) if sources else set()
+        before = set(re.findall(image_ref, live_text)) if live_text is not None else set()
         images += [i for i in re.findall(image_ref, target) if i not in before]
     page_settings, expect_settings, setting_lines = settings_plan(vdir, live, fail, have, a.overwrite)
     lines += setting_lines

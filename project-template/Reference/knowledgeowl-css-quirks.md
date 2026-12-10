@@ -97,7 +97,7 @@ For full documentation, see: https://support.knowledgeowl.com/help/look-and-feel
 
 Source: https://support.knowledgeowl.com/help/default-custom-css
 
-KnowledgeOwl's default styles use `!important` regularly. On a current Minimalist KB the loaded CSS carries ~150 instances (Bootstrap 3.2.0: 63, Flat UI 2.2.2: 63, `ko-css.css` 20, seeded Custom CSS 6, `github.css` and `pdf.css` 0; counts re-verified 2026-09-04) — primarily on display/visibility utilities (`display: block !important`, `display: none !important`), float utilities, responsive table rules, and print styles. (The legacy `publicview*.css` bundles add ~153 each, but those don't load on Minimalist KBs.) Custom CSS overrides often need `!important` too, or very high specificity selectors, to take effect.
+KnowledgeOwl's default styles use `!important` regularly. On a current Minimalist KB the loaded CSS carries ~150 instances (Bootstrap 3.2.0: 63, Flat UI 2.2.2: 63, `ko-css.css` 21, seeded Custom CSS 6, `github.css` and `pdf.css` 0; counts re-verified 2026-12-10) — primarily on display/visibility utilities (`display: block !important`, `display: none !important`), float utilities, responsive table rules, and print styles. (The legacy `publicview*.css` bundles add ~153 each, but those don't load on Minimalist KBs.) Custom CSS overrides often need `!important` too, or very high specificity selectors, to take effect.
 
 ## 2. Theme-Namespaced Selectors
 

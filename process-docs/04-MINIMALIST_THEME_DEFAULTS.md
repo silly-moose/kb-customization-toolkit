@@ -73,7 +73,7 @@ done
 
 **Timing note:** do this during initial setup, *before* the `no-changes` folder is locked read-only (`chmod -R a-w`). A folder locked while it still held the template placeholders was locked by mistake: unlock it (`chmod -R u+w <folder>`), copy, then re-lock. A baseline that was actually captured is never unlocked and edited (`CLAUDE-RULES.md`, "Never Modify"). See [`01-KB_CUSTOMIZATION_PROJECT_SETUP.md`](01-KB_CUSTOMIZATION_PROJECT_SETUP.md) §5 for the locking step.
 
-**What this does and doesn't touch:** it populates the 12 code files only. The HTML snapshots (`full-html-snapshot-*.html`), `style-settings-colors.md` and `CHANGES_FROM_no-changes.md` are still captured the normal way during setup, though on a fresh build they can be scaled down; see "Fresh or Stock-Minimalist Builds" in `CLAUDE-RULES.md`.
+**What this does and doesn't touch:** it populates the 12 code files only. The HTML snapshots (`full-html-snapshot-*.html`), `style-settings-colors.md` and `CHANGES_FROM_no-changes.md` are still captured the normal way once the KB can be read (until then `style-settings-colors.md` holds the defaults), though on a fresh build they can be scaled down; see "Fresh or Stock-Minimalist Builds" in `CLAUDE-RULES.md`.
 
 **If the live KB still holds a throwaway theme** when the defaults are the baseline, `plan` refuses to overwrite those fields on the first deploy, because their live content matches no local file. The same goes for Style Settings colors and fonts that no local folder records. Once the user confirms that replacing the old theme is the point, rerun `plan` with `--overwrite` for each field and setting it names (`--overwrite settings` covers every setting).
 
@@ -96,7 +96,7 @@ The legacy `homepage-custom-content.html` field is empty on a **brand-new** KB, 
 
 The defaults cover the 12 code files. On a genuinely fresh KB the *rest* of the setup capture is largely moot too, so scale it to what exists instead of asking for the full inventory:
 
-- **Style Settings colors** — Claude's capture reads them with the code fields, so there's nothing extra to do. On the manual path: on a **brand-new** KB the values *are* the Minimalist defaults already listed at the bottom of `style-settings-colors.md`, so copy them into the `## Values` table rather than clicking through every swatch. On an **older KB that merely looks stock, confirm each swatch instead** — Style Settings live in their own UI, so the colors can have been changed without Custom CSS/HTML ever being touched.
+- **Style Settings colors** — Claude's capture reads them with the code fields, so there's nothing extra to do. On the manual path: on a **brand-new** KB the values *are* the Minimalist defaults already listed at the bottom of `style-settings-colors.md`, so copy them into the `## Values` table rather than clicking through every swatch. A KB from the trial signup may differ in the top bar color and the logo (05, "Style Settings and the logo"), so check those two. On an **older KB that merely looks stock, confirm each swatch instead** — Style Settings live in their own UI, so the colors can have been changed without Custom CSS/HTML ever being touched.
 - **HTML snapshots** — still capture one homepage and one article. They show KO's stock rendered DOM, which is exactly what the build will be overriding. A KB with no published articles has none to capture (05, "Snapshots").
 - **Legacy Homepage Custom content** — always empty on a brand-new KB, so there's nothing to check: record `empty` in `# Baseline` and move on.
 
@@ -121,7 +121,7 @@ A common middle case: the KB isn't pristine stock, but it isn't really customize
 Two reusable moves:
 
 1. **Verify "is this actually stock?" by comparing SECTION HEADERS first.** `custom-css.css` carries 21 distinctive `/*** … ***/` banners. Matching those in order is a fast, high-confidence signal — do it before diffing rule bodies, which is slower and noisier.
-2. **Then assert no baseline selector is missing from whatever you ship.** Parse selectors (`([^{}]+)\{`) out of both files and set-difference them. This is what catches the "replaced the whole field and silently lost the customer's one custom rule" failure — see the pre-deploy check in `CLAUDE-RULES.md` → Deployment Instructions.
+2. **Then assert no baseline selector is missing from whatever you ship.** Parse selectors (`([^{}]+)\{`, each list split at its top-level commas) out of both files and set-difference them. This is what catches the "replaced the whole field and silently lost the customer's one custom rule" failure — see the pre-deploy check in `CLAUDE-RULES.md` → Deployment Instructions.
 
 On one build this turned a hand-transcription job into a two-line script, and the selector diff then proved the new version dropped none of the baseline's 159 selectors.
 
@@ -132,7 +132,7 @@ The Minimalist theme's default Style Settings colors (Customize > Style > Style 
 - Every project's `no-changes/style-settings-colors.md` already lists the Minimalist defaults in its "Minimalist theme defaults (reference)" section (it ships in the `TEMPLATE-no-changes` template).
 - They're also in `Reference/knowledgeowl-css-defaults.md` under "Minimalist Theme — Style Settings Defaults."
 
-Claude's capture records the live values in the `## Values` table of `style-settings-colors.md`. On the manual path, for a stock Minimalist KB, the customer's actual values *are* those defaults, so you can copy them into that table rather than recording each swatch by hand.
+Claude's capture records the live values in the `## Values` table of `style-settings-colors.md`. On the manual path, for a stock Minimalist KB, the customer's actual values *are* those defaults (apart from the trial signup's top bar color and logo, if it set them), so you can copy them into that table rather than recording each swatch by hand.
 
 ---
 
