@@ -238,8 +238,33 @@ def logo_file_name(read_obj):
 
 
 def selectors(css):
-    body = COMMENTS.sub('', css)
-    return {re.sub(r'\s+', ' ', s).strip() for s in re.findall(r'([^{}]+)\{', body) if s.strip()}
+    """Each selector on its own: a list splits at commas outside brackets and quotes, so adding
+    one selector to a grouped rule doesn't count the rest of the list as dropped. At-rules stay whole."""
+    out = set()
+    for s in re.findall(r'([^{}]+)\{', COMMENTS.sub('', css)):
+        s = re.sub(r'\s+', ' ', s).strip()
+        if not s or s.startswith('@'):
+            if s:
+                out.add(s)
+            continue
+        depth, quote, part = 0, '', ''
+        for ch in s:
+            if quote:
+                quote = '' if ch == quote else quote
+            elif ch in '"\'':
+                quote = ch
+            elif ch in '([':
+                depth += 1
+            elif ch in ')]':
+                depth -= 1
+            elif ch == ',' and depth == 0:
+                out.add(part.strip())
+                part = ''
+                continue
+            part += ch
+        if part.strip():
+            out.add(part.strip())
+    return out
 
 
 def now():
@@ -277,6 +302,12 @@ def label_of(sources):
         return sorted(Path(s).parent.name for s in files)[-1]
     # Only the copy kept at read-back matches: the version folder was corrected in place since.
     return sorted(Path(s).parent.name for s in named)[-1] + ' (as deployed)'
+
+
+def have_line(have):
+    arg = {'self': have['self']}
+    arg.update({k: sorted(v) for k, v in have['fields'].items() if v})
+    return 'HAVE=' + json.dumps(arg, separators=(',', ':'))
 
 
 def cmd_have(a):
@@ -328,10 +359,9 @@ def cmd_have(a):
             if key in SETTING_LABEL and v not in ('', '#'):
                 settings.setdefault(key, {}).setdefault(v, []).append(d.relative_to(root).as_posix())
     me = helper_self()
-    save_json(WORK / 'have.json', {'root': str(root), 'self': me, 'fields': index, 'settings': settings})
-    arg = {'self': me}
-    arg.update({k: sorted(v) for k, v in index.items() if v})
-    print('HAVE=' + json.dumps(arg, separators=(',', ':')))
+    have = {'root': str(root), 'self': me, 'fields': index, 'settings': settings}
+    save_json(WORK / 'have.json', have)
+    print(have_line(have))
     print(f'{sum(len(v) for v in index.values())} known hashes from {len(folders)} dated folders, '
           f'{len(deployed)} deployed cop{"y" if len(deployed) == 1 else "ies"} and the Minimalist defaults. '
           f'Helper self-hash {me}.')
@@ -411,7 +441,8 @@ def resolve_fields(obj, have):
             if h12(texts[key]) != f['h']:
                 problems.append(f'{key}: local file {sources[0]} changed since `have`; run `have` again')
         else:
-            problems.append(f'{key}: no text and no local match; read it again with have omitted for that field')
+            problems.append(f'{key}: no text and no local match; run `have` again if a version folder or save is '
+                            'newer than work/have.json, otherwise read it again with have omitted for that field')
         prov[key] = label_of(sources)
     return texts, prov, problems
 
@@ -747,6 +778,17 @@ def check_expect(obj, a, target, texts):
                 kept.append(key)
         if kept:
             print(f'Kept the deployed text of {", ".join(kept)} in work/deployed/{plan["check"]["version"]}/ for `have`.')
+            # Index it now, so the next unpack or plan knows these live fields without another `have`.
+            have = load_json(WORK / 'have.json', missing={})
+            if have.get('fields') is not None:
+                for key, fn, _ in FIELDS:
+                    if key in kept:
+                        src = f'deployed/{plan["check"]["version"]}/{fn}'
+                        known = have['fields'].setdefault(key, {}).setdefault(check['fields'][key], [])
+                        if src not in known:
+                            known.append(src)
+                save_json(WORK / 'have.json', have)
+                print('Added to work/have.json. For the next read: ' + have_line(have))
         remember(obj, f'read-back of {plan["check"]["version"]}')
     if a.record:
         record(a.record, now(), plan['check']['version'], obj.get('host', '?'), plan['check']['summary'],
@@ -1153,7 +1195,8 @@ def cmd_plan(a):
         sources = have['fields'].get(key, {}).get(live_h, [])
         if not sources and key not in a.overwrite:
             fail.append(f'{label}: the live content matches no local file (an outside edit). Capture it first, '
-                        f'or rerun with --overwrite {key} once the user has approved replacing it.')
+                        f'or rerun with --overwrite {key} once the user has approved replacing it. If this project '
+                        'saved it after `have` last ran, run `have` again first.')
             continue
         entry, how, weighed = None, '', []
         if src_live and src_live['fields'].get(key, {}).get('h') == th:

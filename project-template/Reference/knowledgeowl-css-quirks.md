@@ -52,7 +52,8 @@ For full documentation, see: https://support.knowledgeowl.com/help/look-and-feel
 [§61](#61-a-category-with-no-icon-gets-one-of-four-fallback-icons) **four** fallback category icons, on category pages too ·
 [§63](#63-overflow-hidden-on-the-homepage-hero-clips-the-search-suggestions) `overflow: hidden` hero clips the search suggestions ·
 [§64](#64-hg-site-login-has-a-min-width-400px) `.hg-site-login` has `min-width: 400px` ·
-[§65](#65-a-padded-category-icon-tile-pushes-wide-glyphs-out) a padded category icon tile pushes wide glyphs out
+[§65](#65-a-padded-category-icon-tile-pushes-wide-glyphs-out) a padded category icon tile pushes wide glyphs out ·
+[§68](#68-the-top-navigation-template-has-a-second-hidden-search-bar) a second, hidden top-bar search bar (`.nav-left-searchbar`)
 
 **Typography, lists & content elements**
 [§4](#4-froala-image-classes-and-no-border) Froala image classes ·
@@ -203,6 +204,8 @@ Alert/callout boxes use `::before` pseudo-elements for icons — a `65px × 60px
 - **Lists** don't wrap cleanly, so the seeded CSS offsets them explicitly: `.alert ul, .alert ol { margin-left: 75px }`.
 
 Other block elements you place inside alerts may need the same `margin-left` treatment to avoid overlapping the icon. Per-type icons/colors: `.alert.alert-danger/-info/-success/-warning` each set a background, border, and a `content: "\fXXX"` glyph.
+
+The Restricted Access template's alert is `.alert-danger` with its own `<i class="fa fa-exclamation-triangle">` in the `<h4>`, so both the seeded `#f8918b` glyph and that icon render: two warning icons. `.hg-site-login .alert::before { display: none; }` removes the seeded one.
 
 ## 8. Theme Builder Can Overwrite Custom CSS
 
@@ -1227,7 +1230,7 @@ On one KB, API writes (a category setting, an article's `url_hash`) did not refr
 
 The large homepage search's suggestion list (`ul.ui-autocomplete`) is absolutely positioned inside the search form and drops below `.ko-homepage-top`. A hero that clips its overflow, usually to contain decorative shapes, cuts the list off at its bottom edge. A snapshot has no live suggestions, so the preview won't show it. Draw decorative shapes as `radial-gradient` backgrounds instead, and on the deployed homepage type in the large search and check that the last suggestion is on top (`document.elementFromPoint` at its center returns the row).
 
-Restyling the list: KO's search bar script sets inline `top`, `left` and `width` each time it opens (the input's width, not the input group's), so overrides need `!important`. The rows inherit the hero's `text-align: center`. And `li.highlighted` means the search matched the title, not that the row is selected; the selected row is `.ui-state-active` (`aria-selected="true"`).
+Restyling the list: KO's search bar script sets inline `top`, `left` and `width` each time it opens (the input's width, not the input group's), so overrides need `!important`. The rows inherit the hero's `text-align: center`. And `li.highlighted` means the search matched the title, not that the row is selected; the selected row is `.ui-state-active` (`aria-selected="true"`). Since 2026-06 autoComplete.js draws the list, not jQuery UI (`public/js/public/ko-searchbar.js`): each row is `li.ui-menu-item` holding the title itself, with no inner `a` or `.ui-menu-item-wrapper`, so rules aimed at those never paint the selected row. The rows come from `/<root>/search-article-names?term=<text>&current=<article id>`, which a theme's own search box can call too.
 
 ## 64. `.hg-site-login` Has a `min-width: 400px`
 
@@ -1261,3 +1264,9 @@ Custom CSS also loads in the article editor (§28), so `@media (prefers-color-sc
 ## 67. Theme Scripts Run While the Page Is Still Loading
 
 A MutationObserver started from Custom `<head>` fires as the parser adds nodes, so a one-shot function that snapshots a list (the homepage rows, the TOC) can run on a half-parsed page and keep a partial list on a slow connection. Return while `document.readyState === 'loading'` and let a `DOMContentLoaded` run do it. To reproduce on a fast network: `fetch()` the page's HTML, `document.open()`, write it in two chunks with a pause after the first few rows, then `document.close()`.
+
+`translationsForJs`, KO's reader wording for scripts (such as `translationsForJs.search['autocomplete-call-to-action']`), is set by a `<script>` near the end of `<body>` (`site-wrapper.phtml`), after Custom `<head>` has run. Read it when the wording is used, not when the head script starts: until then it is undefined.
+
+## 68. The Top Navigation Template Has a Second, Hidden Search Bar
+
+The stock Top Navigation template puts `[template("searchbar")]` in two places: `.nav-left-searchbar` beside the logo, which `ko-css.css` sets to `display: none` on every theme but Clayton's two- and three-column layouts, and an item in `.navbar-right`, which Minimalist hides on the homepage (the large search is there). A nav template without the right-side one leaves readers with no top-bar search. To show the left one, set `display: block` from 768px (`hidden-xs` hides it below) and position it in `.navbar` after the logo; check that it clears the logo and the right-side links at every width from 768px (about `max-width: calc(100% - 520px)` was measured on one build).
