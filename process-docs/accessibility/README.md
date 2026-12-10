@@ -1,6 +1,6 @@
 # Accessibility layer
 
-The toolkit's one maintained copy of the reader-side accessibility fixes (WCAG 2.2 AA) for a KnowledgeOwl custom theme. Every build adopts it in its first version unless Chad says otherwise (CLAUDE-RULES, "Mandatory Checks"). It was built from two production themes that were remediated against a reader-side WCAG 2.2 AA audit of the stock Minimalist theme, and it bridges the gap until KnowledgeOwl's own accessibility release ships ("When KnowledgeOwl's release ships", below).
+The toolkit's one maintained copy of the reader-side accessibility fixes (WCAG 2.2 AA) for a KnowledgeOwl custom theme. Every build adopts it in its first version unless Chad says otherwise or the brief is a narrow fix to a theme the toolkit didn't build (CLAUDE-RULES, "Mandatory Checks"). It was built from two production themes that were remediated against a reader-side WCAG 2.2 AA audit of the stock Minimalist theme, and it bridges the gap until KnowledgeOwl's own accessibility release ships ("When KnowledgeOwl's release ships", below).
 
 Fix it here, not in a customer's copy: a build that finds a problem in the layer logs it to the toolkit's improvement log, and the next triage updates these files.
 

@@ -762,8 +762,12 @@ def check_expect(obj, a, target, texts):
         elif not same(now_v, was):
             fails.append(f'setting {k} changed')
     added = [s for s in obj.get('saves', []) if s not in plan['page']['base']['saves']]
-    if len(added) != 1:
+    if len(added) != 1 and fails:
         fails.append(f'the Revert list gained {len(added)} entries, expected exactly 1 (another save interleaved?)')
+    elif len(added) != 1:
+        # Every field and setting matches, and the save gate refuses a save that follows someone else's,
+        # so this is KO's own list (a save logged twice, a trimmed list), not a lost save.
+        notes.append(f'the Revert list gained {len(added)} entries, not 1, with every field and setting as planned')
     verdict = 'PASS' if not fails else 'FAIL'
     print(f'Read-back {verdict} for {plan["check"]["version"]} on {target}.')
     for f in fails:

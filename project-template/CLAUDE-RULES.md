@@ -102,7 +102,7 @@ These are the gates that must not be skipped. Each has a full section below or i
 | **Save gate and read-back** | Every Style page save (the user saves widget and chatbot CSS on their own pages, from the CHANGES file's Manual Steps) | The gate armed by `stage()` must pass, and the read-back (`unpack --expect`) must say PASS; state it, e.g. "Read-back PASS: 12 fields, settings, one new save". "Capture & Deploy" below |
 | **Post-deploy verification** | After every deploy of a color / type / layout change or a Custom `<head>` script | Sample what actually rendered; this failure class is invisible in the version folder. "Post-Deploy Verification" below |
 | **Page coverage** | Before the first version of a build is called done, and after any version that changes fonts, colors, layout, images or the login card | Check every reader page type the KB has turned on, plus the widget, AI chatbot and PDFs, which Custom CSS doesn't reach. A theme reviewed on home, category and article pages leaves the rest stock. `06-PAGE_COVERAGE.md` |
-| **Accessibility layer** | First version of every build | Adopt `process-docs/accessibility/` (fetch its README) unless Chad says otherwise |
+| **Accessibility layer** | First version of every build | Adopt `process-docs/accessibility/` (fetch its README) unless Chad says otherwise or the brief is a narrow fix to a theme the toolkit didn't build: then record "Accessibility layer: not adopted (narrow brief)" under Project Notes in `.claude/rules/project.md`, say so in one line, and adopt it when a version rebuilds the theme |
 
 ## Version Folders
 
