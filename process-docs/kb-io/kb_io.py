@@ -18,7 +18,7 @@ process-docs/05-BROWSER_CAPTURE_AND_DEPLOY.md
       copy of each deployed field under work/deployed/, --record appends a row
       to DEPLOYMENTS.md. Each field's text is kept in work/live-<pid>/, where
       plan finds another KB's field to build from.
-  plan <version-folder> [--live FILE] [--from FILE] [--overwrite KEY ...]
+  plan <version-folder> [--live FILE] [--from FILE] [--overwrite KEY ...] [--max-call N]
       Compare a version folder with the last read of the live KB, run the
       content checks, choose how each field travels (a copy from another KB,
       a patch, a build in the page, or chunks), and write the page calls plus
@@ -26,6 +26,8 @@ process-docs/05-BROWSER_CAPTURE_AND_DEPLOY.md
       live value matches no local file until it is captured or approved with
       --overwrite: a field key (css, body ...), a setting key (font.title,
       colors.accent, logo.file ...) or `settings` for every setting.
+      --max-call lowers the chunk, patch and typed-text limits so each call
+      file stays near N characters (default: about 30,000, what `cat` shows).
   inject
       Print the page call that fetches ko-style-io.js from the toolkit's
       GitHub repo at the last commit that changed it and runs it only if its
@@ -98,6 +100,7 @@ PATCH_MAX = 60000   # a patch travels inside the stage call; one of about 34 KB 
 BUILD_MIN = 80      # a build reuses a stretch of text only when it is longer than describing it
 BLOCK = 48          # the length of the source blocks a build looks for in the version's text
 TYPED_MAX = 20000   # a build's typed parts beyond this travel as put() chunks, largest first
+CALL_MAX = 30000    # a tool result shows about this many characters; `cat` of a longer call file spills to a file
 TOOLKIT_RAW = re.compile(r'https://raw\.githubusercontent\.com/silly-moose/kb-customization-toolkit/[0-9a-f]{40}/[\w./-]+', re.A)
 COMMENTS = re.compile(r'<!--.*?-->|/\*.*?\*/', re.S)
 CAPTURE_HEADER = re.compile(r'\A(?:<!--\n(?: \*[^\n]*\n)+-->\n\n|/\*\*\n(?: \*[^\n]*\n)+ \*/\n\n)')
@@ -775,11 +778,23 @@ def check_expect(obj, a, target, texts):
     for n in notes:
         print('  Note: ' + n)
     if not fails:
-        kept = []
+        kept, missed = [], []
         for key, fn, _ in FIELDS:
-            if key in plan['page']['fields'] and h12(texts.get(key, '')) == check['fields'][key]:
-                write(WORK / 'deployed' / plan['check']['version'] / fn, as_file(texts[key]))
+            if key not in plan['page']['fields']:
+                continue
+            text = texts.get(key)
+            if text is None or h12(text) != check['fields'][key]:
+                # The read carried no text for it, or the local file it named changed since: use the planned text.
+                p = WORK / 'planned' / fn
+                text = read(p) if p.is_file() else None
+            if text is not None and h12(text) == check['fields'][key]:
+                write(WORK / 'deployed' / plan['check']['version'] / fn, as_file(text))
                 kept.append(key)
+            else:
+                missed.append(key)
+        if missed:
+            print(f'Not kept: {", ".join(missed)}. No text on disk hashes to the deployed value, so a later '
+                  'correction made in this version folder will not plan; make it in a new version folder.')
         if kept:
             print(f'Kept the deployed text of {", ".join(kept)} in work/deployed/{plan["check"]["version"]}/ for `have`.')
             # Index it now, so the next unpack or plan knows these live fields without another `have`.
@@ -1166,13 +1181,18 @@ def settings_md_font(f):
 
 
 def cmd_plan(a):
+    global CHUNK, PATCH_MAX, TYPED_MAX, CALL_MAX
+    if a.max_call:
+        # Escaping grows a piece by a few percent on its way into a call, hence the margin.
+        CALL_MAX = a.max_call
+        CHUNK, PATCH_MAX, TYPED_MAX = a.max_call * 9 // 10, a.max_call // 2, a.max_call // 4
     vdir = Path(a.version).resolve()
     live = load_json(a.live or WORK / 'live.json')
     have = load_json(WORK / 'have.json')
     src_live = load_json(a.source) if a.source else None
     if have.get('self') != helper_self():
         die('work/have.json is from another copy of the helper; run `have` again.')
-    fields, puts, lines, fail, notes, images, check = {}, [], [], [], [], [], {}
+    fields, puts, lines, fail, notes, images, check, targets = {}, [], [], [], [], [], {}, {}
     chunk_no, toolkit, no_src = 0, Toolkit(), []
     # Switching on Image / file security rewrites the theme's File Library links to
     # /files/<account>/<file>/<name>; the old public /app/image/ links then return 401.
@@ -1202,15 +1222,21 @@ def cmd_plan(a):
                         f'or rerun with --overwrite {key} once the user has approved replacing it. If this project '
                         'saved it after `have` last ran, run `have` again first.')
             continue
-        # The live text: a local file, or for an approved overwrite the copy the last unpack kept.
-        live_text = norm(source_text(have, sources[0])) if sources else kb_text(live.get('pid', ''), key, fn, live_h, have)
+        # The live text: the copy the last unpack kept or a local file, whichever still hashes to it (a version
+        # folder corrected in place since `have` no longer does); for an approved overwrite, the unpack's copy.
+        live_text = kb_text(live.get('pid', ''), key, fn, live_h, have)
+        if sources and live_text is None:
+            fail.append(f'{label}: {sources[0]} changed since `have` ran, and no other copy of the live text is on '
+                        'disk to patch against. Put the change in a new version folder, or put that file back.')
+            continue
+        targets[fn] = target
         entry, how, weighed = None, '', []
         if src_live and src_live['fields'].get(key, {}).get('h') == th:
             entry = {'via': 'from', 'pid': src_live['pid'], 'to': th}
             how = f'copied from {src_live.get("host")} in the page'
         else:
             # Weigh the ways this field can travel by the bytes each sends through the conversation.
-            base = norm(source_text(have, sources[0])) if sources else None
+            base = live_text if sources else None
             chunked = [target[i:i + CHUNK] for i in range(0, len(target), CHUNK)]
             best = (sum(nbytes(put_line(0, c)) for c in chunked), 'chunks', None)
             weighed.append(f'chunks {best[0]:,}')
@@ -1330,8 +1356,18 @@ def cmd_plan(a):
     stage = 'koIO.stage(' + json.dumps(page, ensure_ascii=False, separators=(',', ':')) \
         .replace('\u2028', '\\u2028').replace('\u2029', '\\u2029') + ')\n'
     write(calls / f'{len(puts) + 1:02d}-stage.js', stage)
-    if len(stage.encode('utf-8')) > 30000:
-        print(f'Note: the stage call is {len(stage.encode("utf-8")):,} bytes; print it with `cat` and copy it whole.')
+    # Each field's text as planned, which the read-back keeps when the read gives no text that hashes to it.
+    planned = WORK / 'planned'
+    if planned.exists():
+        for old in planned.glob('*'):
+            old.unlink()
+    for fn, text in targets.items():
+        write(planned / fn, as_file(text))
+    big = [p.name for p in sorted(calls.glob('*.js')) if len(read(p)) > CALL_MAX]
+    if big:
+        names = ', '.join(big[:3]) + (f' and {len(big) - 3} more' if len(big) > 3 else '')
+        print(f'Note: {names} {"is" if len(big) == 1 else "are"} over {CALL_MAX:,} characters (a tool result '
+              f'shows about 30,000, so `cat` spills more to a file). Plan again with --max-call {max(2000, CALL_MAX // 2)}.')
     print(f'Deploy {vdir.name} to {live["host"]} (KB "{live.get("kbName", "?")}", project {live["pid"]}):')
     for line in lines:
         print('  ' + line)
@@ -1359,6 +1395,7 @@ def main():
     p.add_argument('--live')
     p.add_argument('--from', dest='source')
     p.add_argument('--overwrite', nargs='*', action='extend', default=[])
+    p.add_argument('--max-call', type=int)
     sub.add_parser('inject')
     a = ap.parse_args()
     {'have': cmd_have, 'unpack': cmd_unpack, 'plan': cmd_plan, 'inject': cmd_inject}[a.cmd](a)

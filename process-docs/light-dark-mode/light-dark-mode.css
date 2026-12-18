@@ -241,7 +241,7 @@ html.kb-theme-switching :not(.kb-theme-toggle, .kb-theme-toggle *)::after { tran
   html[data-kb-theme="dark"] .hg-site .btn-default:is(:hover, :focus) { background: var(--dm-tint); border-color: var(--dm-link); color: var(--dm-heading); }
   html[data-kb-theme="dark"] .hg-site :is(.btn-primary, .btn-success, .btn-danger) { background: var(--dm-button); border-color: var(--dm-button); color: var(--dm-on-button); }
   html[data-kb-theme="dark"] .hg-site :is(.btn-primary, .btn-success, .btn-danger):is(:hover, :focus, :active) { background: var(--dm-button-hover); border-color: var(--dm-button-hover); color: var(--dm-on-button); }
-  html[data-kb-theme="dark"] .hg-site :is(.dropdown-menu, .popover, .modal-content, .panel, .panel-body, .well, .list-group-item, .toc-top, pre, .ko-glossary-popover, .hg-contact-form-container, .hg-contact-us-form) {
+  html[data-kb-theme="dark"] .hg-site :is(.dropdown-menu, .popover, .modal-content, .panel, .panel-body, .well, .list-group-item, .toc-top, .topics-toc-cntr, pre, .ko-glossary-popover, .hg-contact-form-container, .hg-contact-us-form) {
     background-color: var(--dm-raised);
     border-color: var(--dm-line);
     color: var(--dm-text);
@@ -304,6 +304,7 @@ html.kb-theme-switching :not(.kb-theme-toggle, .kb-theme-toggle *)::after { tran
   html[data-kb-theme="dark"] .hg-site :is(.table, .hg-article-body table) { background-color: transparent; }
   html[data-kb-theme="dark"] .hg-site :is(.table-bordered, .table-bordered > * > tr > *) { border-color: var(--dm-line); }
   html[data-kb-theme="dark"] .hg-site .table-striped > tbody > tr:nth-of-type(odd) { background-color: rgba(255, 255, 255, .03); }
+  html[data-kb-theme="dark"] .hg-site .table-hover > tbody > tr:hover > :is(td, th) { background-color: var(--dm-tint); }  /* Bootstrap paints the cells #f5f5f5 */
   /* Authors' near-white fills and light gray borders: the script adds these classes in dark mode
      (README, "Authors' colors"); colored fills and borders keep their color */
   html[data-kb-theme="dark"] .hg-site .hg-article-body .kb-ct-fill { background-color: var(--dm-surface) !important; }

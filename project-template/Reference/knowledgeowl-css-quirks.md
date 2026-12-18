@@ -160,6 +160,8 @@ The table of contents couples one width across three rules in two files:
 
 Changing one without the others breaks the layout. If you modify the TOC width, update all of them. (At ≤991px the seeded Custom CSS resets the open panel to `width: 100%`.)
 
+When the TOC is set to stay open (`toc-always-open`), `ko-css.css` also shifts `.hg-header` and `.ko-site-footer` with `transform: translateX(360px)` at 992px and wider (`transform: none` on the header with `top-nav-full-width`). A transform makes the element the containing block for its `position: fixed` descendants, so a fixed sidebar placed in the Top Navigation HTML stays inside the bar. Before fixing anything to the viewport from inside the bar, check the bar's computed `transform` (one build found an identity matrix there) and reset it, or put the element in the Body HTML.
+
 ### First establish WHICH branch the KB runs — it decides whether CSS can fix it at all
 
 `help/partials/slideout-left.phtml` forks on the very first line:
@@ -529,6 +531,8 @@ Both families carry light default fills — the `.alert.*` backgrounds come from
 /* …repeat for -info (cyan) and -success (green) */
 ```
 
+**A light card on a dark page: set the text color on the card, not `body`.** The card, both message families and the sign-up and Reset Password windows sit inside `.login-container` (§57) and inherit its color, so a near-white `body` color turns them near-white on white. The card is KO's `.hg-site-login .panel`; the stock Login HTML only wraps `[template("login-page")]` in `.container.login-container`, so styling that wrapper as a card too nests a second card around KO's.
+
 **Finding the flash markup:** these states only appear after a form POST, so they're not in a static login-page snapshot. The login page is **public**, so the fastest way to capture the real DOM is to drive it in a browser (submit the form to trigger the message) and inspect — that's how the `.bs-callout` login-error mechanism surfaced after an `.alert`-only fix had missed it. Same dark-theme-trap family as §20 (white article panels) and §22 (fixed panel height).
 
 ## 24. TOC Hover/Active Highlight Is GENERATED, and Paints on Multiple Elements
@@ -857,6 +861,8 @@ Markup (`help/faq-navigation.phtml` + `icon-category.phtml`, `faq_display='icons
 
 The Icon-panels sub-cards reuse the **same** `.cat-icon-panel` markup as the homepage `icon-cats` doors, so one CSS recipe styles both levels (and both inherit §26's specificity trap).
 
+On Icon panels, `icon-category.phtml` escapes each subcategory's `.faq-description` with `htmlentities`, so HTML typed into a description (a `<p>`) shows as literal tags on the card; the Default and Panels layouts (`faq-navigation.phtml`) print it as HTML. CSS can't hide the tags: keep those descriptions plain text, or strip the tags with a script.
+
 ## 42. Every `<h2>` Inside `.faq-nav-content` Is Hidden — by a DESCENDANT Selector
 
 KO's **seeded Custom CSS** (line 222 of the template, so it lives in the KB's own editable Custom CSS, not in a platform bundle) carries `.hg-minimalist-theme .faq-nav-content h2 { display: none }`. Its purpose is hiding the native `<h2>Articles</h2>` that `help/faq-navigation.phtml` emits above the article rows (§41) — but because it's a **descendant** selector rather than `> h2`, it also swallows any `<h2>` you inject anywhere inside `.faq-nav-content`, including a section head or prompt of your own.
@@ -1093,7 +1099,7 @@ All three render inside the normal `site-wrapper.phtml` shell, so each gets the 
 
 Three consequences, each of which has cost a deploy:
 
-1. **The Restricted Access page gets no page class at all.** `HelpController::noaccessAction()` never assigns `__pageName`. So any rule scoped `body.hg-login-page …` misses it, and a freshly restyled login page leaves this one looking stock even though it is sitting inside the very `.container.login-container` your Login HTML defines. Either scope to `.login-container` / `.hg-site-login` (the stock Restricted Access template supplies the latter), or add the class yourself with a one-line script in the Restricted Access HTML.
+1. **The Restricted Access page gets no page class at all.** `HelpController::noaccessAction()` never assigns `__pageName`. So any rule scoped `body.hg-login-page …` misses it, and a freshly restyled login page leaves this one looking stock even though it is sitting inside the very `.container.login-container` your Login HTML defines. Either scope to `.login-container` / `.hg-site-login` (the stock Restricted Access template supplies the latter), or add the class yourself with a one-line script in the Restricted Access HTML. The other way round, content meant for the sign-in page alone (a landing section around the form) also shows on Restricted Access and the set-new-password page, which shares `hg-login-page`; scope it to `body.hg-login-page:has(form[action*="readerlogin-auth"])`, the sign-in form (`readerlogin.phtml`; the password update posts to `readerupdate-save`).
 2. **The 404 page does show the Top Navigation HTML.** The support article says Body and Top Navigation HTML do not display there. Body is right, nav is not: `navContents()` returns an empty string only when `login && !errorPage && !readerSubscriptions`, and the 404 route sets `errorPage`. Expect the nav to be present and style it. There is no footer and no TOC.
 3. **`/<root>/noaccess` renders for anyone, logged in or not.** That makes it the cheapest way to test restricted-access styling; you do not need a reader account that lacks permissions. Add it to the post-deploy pass whenever the login page is restyled, since the two share a body field and diverge on everything else.
 

@@ -10,7 +10,8 @@
  *     text: ['#222222', '#0055AA', '#FFFFFF'],    // colors allowed for text
  *     palette: ['#222222', '#0055AA', '#F2F2F2'], // every brand color (backgrounds, borders)
  *     css: '',                                    // optional: candidate CSS to preview on each page
- *     width: 360, reader: true                    // optional: phone width, and the reader layout
+ *     width: 360, reader: true,                   // optional: phone width, and the reader layout
+ *     contrast: true                              // optional: text below WCAG AA on its backdrop
  *   })
  *
  * Each path loads in a hidden same-origin iframe, 1280px wide unless `width` says otherwise;
@@ -19,7 +20,11 @@
  * elements that stick out past the right edge) and `squashed` (article images shown at a
  * different aspect ratio from the file's). For every visible element
  * the scan reports text in a font outside `fonts`, text in a color outside `text`, and
- * backgrounds and borders outside `palette`, with up to three examples each. Results
+ * backgrounds and borders outside `palette`, with up to three examples each. With
+ * `contrast`, `contrast` lists text under 4.5:1 (3:1 for large text) against the
+ * background colors of the element and its ancestors, composited; text over a
+ * background image or gradient is skipped, and so is anything placed over text that
+ * is not its ancestor. Results
  * are leads, not verdicts: icon glyphs drawn with ::before are not scanned, and an
  * accent the design uses on purpose (aqua text on a purple hero) shows up too.
  * koAudit.scan(window) scans the current page; run it from headless Chrome to check
@@ -30,6 +35,11 @@
   const hex = h => { const n = parseInt(h.replace('#', ''), 16); return `rgb(${n >> 16}, ${(n >> 8) & 255}, ${n & 255})`; };
   const base = c => c.replace(/rgba\((\d+), (\d+), (\d+), [\d.]+\)/, 'rgb($1, $2, $3)');
   const SKIP = '[class*="admin-bar"], [class*="editor-bar"], .author-bar, .osano-cm-window, .osano-cm-widget, script, style, noscript';
+  const rgba = c => { const m = /rgba?\(([^)]+)\)/.exec(c); if (!m) return null; const p = m[1].split(/[\s,/]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; };
+  const over = (top, under) => [0, 1, 2].map(i => top[i] * top[3] + under[i] * (1 - top[3])).concat(1);
+  const lum = c => c.slice(0, 3).map(v => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const ratio = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+  const css3 = c => `rgb(${c.slice(0, 3).map(Math.round).join(', ')})`;
 
   function scan(win, opts = {}) {
     const doc = win.document, cs = e => win.getComputedStyle(e);
@@ -44,6 +54,19 @@
     };
     const visible = e => { const r = e.getBoundingClientRect(), s = cs(e); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && +s.opacity !== 0; };
     const out = { fonts: {}, textColors: {}, backgrounds: {}, borders: {} };
+    if (opts.contrast) out.contrast = {};
+    // The color text sits on: the element's and its ancestors' background colors, composited over white.
+    // null when one of them paints an image or a gradient, which this can't read.
+    const backdrop = e => {
+      const layers = [];
+      for (let n = e; n && n.nodeType === 1; n = n.parentElement) {
+        const s = cs(n);
+        if (s.backgroundImage !== 'none') return null;
+        const c = rgba(s.backgroundColor);
+        if (c && c[3] > 0) { layers.push(c); if (c[3] >= 1) break; }
+      }
+      return layers.reduceRight((bg, c) => over(c, bg), [255, 255, 255, 1]);
+    };
     const add = (bucket, key, e) => { (bucket[key] = bucket[key] || []).length < 3 && bucket[key].push(label(e)); };
     const vw = win.innerWidth, sw = doc.documentElement.scrollWidth, wide = [];
     if (sw > vw) for (const e of doc.body.querySelectorAll('*')) {
@@ -61,6 +84,12 @@
         const f = s.fontFamily.split(',')[0].replace(/["']/g, '').trim();
         if (!fonts.test(f) && !icons.test(f)) add(out.fonts, f, e);
         if (textOk.size && !textOk.has(base(s.color))) add(out.textColors, s.color, e);
+        const fg = opts.contrast && rgba(s.color), bg = fg && fg[3] > 0 && backdrop(e);
+        if (bg) {
+          const size = parseFloat(s.fontSize), large = size >= 24 || (size >= 18.66 && +s.fontWeight >= 700);
+          const r = ratio(over(fg, bg), bg);
+          if (r < (large ? 3 : 4.5)) add(out.contrast, `${css3(fg)} on ${css3(bg)} ${r.toFixed(2)}:1`, e);
+        }
       }
       if (s.backgroundColor !== 'rgba(0, 0, 0, 0)' && !palette.has(base(s.backgroundColor))) add(out.backgrounds, s.backgroundColor, e);
       if (parseFloat(s.borderTopWidth) > 0 && s.borderTopStyle !== 'none' && !palette.has(base(s.borderTopColor)) && !s.borderTopColor.startsWith('rgba(0, 0, 0')) add(out.borders, s.borderTopColor, e);
@@ -120,5 +149,5 @@
   }
 
   window.koAudit = { scan, run, simulateLoginMessages, simulateReaderUpdate, printView };
-  return 'koAudit ready: koAudit.run(paths, {fonts, text, palette, css, width, reader})';
+  return 'koAudit ready: koAudit.run(paths, {fonts, text, palette, css, width, reader, contrast})';
 })();

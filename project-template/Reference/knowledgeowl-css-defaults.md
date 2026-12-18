@@ -459,6 +459,7 @@ The three stock list merge codes are KB-wide (no per-category variant; see quirk
 | `.article-container` | Article list item |
 | `.article-link` | Article title link |
 | `.faq-nav-wrapper` | FAQ-style category layout |
+| `.btn.btn-default.ko-cat-sub` | The category Subscribe button. `ko-css.css` paints it `#fff` with `#333` text and a `#555` border at (0,3,0), so a theme's `.hg-minimalist-theme .btn-default` (0,2,0) leaves it white; restyle it with `.hg-minimalist-theme .btn.btn-default.ko-cat-sub`, the selector the seeded Custom CSS uses |
 
 ### Category Image Fields: Icon, Thumbnail and Banner
 
