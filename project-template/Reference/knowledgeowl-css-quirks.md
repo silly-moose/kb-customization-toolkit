@@ -838,7 +838,7 @@ So verify before designing against it, on the live KB or a snapshot: `document.q
 - Category path: walk up ancestor `li.category-container > a.documentation-category`.
 - Reader-group permissions apply for free — the TOC only contains what the current viewer can access.
 
-> **Do NOT call the KO API from theme JS to get this.** A theme runs in the reader's browser, so an embedded API key is visible in view-source — and **KO keys are account-wide** with no granular scoping, so one leaked key exposes every KB in the account. Reading the TOC DOM avoids the problem entirely.
+> **Do NOT call the KO API from theme JS to get this.** A theme runs in the reader's browser, so an embedded API key is visible in view-source, and anyone who reads it gets every knowledge base and permission the key was given. Reading the TOC DOM avoids the problem entirely.
 
 ## 41. Category Landing Pages: Native Markup and the Double Body Class
 
