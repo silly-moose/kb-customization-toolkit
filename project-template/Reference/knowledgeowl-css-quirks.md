@@ -53,7 +53,8 @@ For full documentation, see: https://support.knowledgeowl.com/help/look-and-feel
 [§63](#63-overflow-hidden-on-the-homepage-hero-clips-the-search-suggestions) `overflow: hidden` hero clips the search suggestions ·
 [§64](#64-hg-site-login-has-a-min-width-400px) `.hg-site-login` has `min-width: 400px` ·
 [§65](#65-a-padded-category-icon-tile-pushes-wide-glyphs-out) a padded category icon tile pushes wide glyphs out ·
-[§68](#68-the-top-navigation-template-has-a-second-hidden-search-bar) a second, hidden top-bar search bar (`.nav-left-searchbar`)
+[§68](#68-the-top-navigation-template-has-a-second-hidden-search-bar) a second, hidden top-bar search bar (`.nav-left-searchbar`) ·
+[§70](#70-a-frosted-top-bar-put-the-blur-on-before-with-display-block) frosted top bar: the blur goes on `::before`, with `display: block`
 
 **Typography, lists & content elements**
 [§4](#4-froala-image-classes-and-no-border) Froala image classes ·
@@ -89,7 +90,8 @@ For full documentation, see: https://support.knowledgeowl.com/help/look-and-feel
 [§46](#46-sessionstorage-survives-a-hard-refresh) `sessionStorage` survives a hard refresh ·
 [§56](#56-under-google-tag-manager-send-events-with-datalayerpush-not-gtagevent) Google Tag Manager wants `dataLayer.push`, not `gtag('event')` ·
 [§60](#60-image--file-security-rewrites-file-links-everywhere-including-the-theme) **Image / file security rewrites the theme's file links** (and breaks PDF previews) ·
-[§67](#67-theme-scripts-run-while-the-page-is-still-loading) theme scripts run on a half-parsed page
+[§67](#67-theme-scripts-run-while-the-page-is-still-loading) theme scripts run on a half-parsed page ·
+[§69](#69-a-custom-search-form-must-send-js_check1-or-its-searches-go-unreported) **a custom search form's searches are missing from the reports** (`js_check=1`)
 
 ---
 
@@ -816,6 +818,7 @@ Components that are light by default:
 | `.hg-contact-form-container` | White form panel |
 | `.hg-contact-us-form` | The contact page's own wrapper, `background: #ffffff` in `ko-css.css` |
 | `#ko-ai-chatbot-btn` | The chatbot launcher. KO's launcher CSS gives it `background-color: #fff` but no text color, so its label takes the page's light text color; the bubble icon's path is `fill="black"` (set `fill: currentColor`). Colors set in the chatbot's branding are inline and win (06 §3) |
+| `#ko-rgroup-assume` | The author's "View as a reader" window: the exception, keep it light. KO forces its text to `#333 !important` (`editor-bar.phtml`), so a dark `.modal-content` rule makes it unreadable; give its `.modal-content` a white background and its `a.link` a dark color |
 
 Search suggestions mark every row whose title matches as `.highlighted`; the keyboard selection is only `.ui-state-active` (§63), so a dark style on `.highlighted` paints most of the list. Keep pseudo-elements out of `:is()`: an entry like `.navbar-toggle:before` is invalid there and silently drops from the list (the phone search icon stayed dark blue on one build).
 
@@ -1276,3 +1279,21 @@ A MutationObserver started from Custom `<head>` fires as the parser adds nodes, 
 ## 68. The Top Navigation Template Has a Second, Hidden Search Bar
 
 The stock Top Navigation template puts `[template("searchbar")]` in two places: `.nav-left-searchbar` beside the logo, which `ko-css.css` sets to `display: none` on every theme but Clayton's two- and three-column layouts, and an item in `.navbar-right`, which Minimalist hides on the homepage (the large search is there). A nav template without the right-side one leaves readers with no top-bar search. To show the left one, set `display: block` from 768px (`hidden-xs` hides it below) and position it in `.navbar` after the logo; check that it clears the logo and the right-side links at every width from 768px (about `max-width: calc(100% - 520px)` was measured on one build).
+
+## 69. A Custom Search Form Must Send `js_check=1`, or Its Searches Go Unreported
+
+KO leaves a search out of the search reports unless the request carries `js_check=1`, its filter for bots that don't run JavaScript (`HelpController`, the search action). `ko-searchbar.js` adds that hidden field only to `.hg-search-bar`, so a theme's own form without the class returns results as usual while none of its searches are reported (one build ran that way for two versions). Add the field from the theme's script, as KO does, so the bot filter keeps working: `form.insertAdjacentHTML('beforeend', '<input type="hidden" name="js_check" value="1">')`. A script that opens the results page itself needs `&js_check=1` in the address.
+
+## 70. A Frosted Top Bar: Put the Blur on `::before`, With `display: block`
+
+A `transform` or a `backdrop-filter` on the fixed top navigation makes it the containing block for `position: fixed` elements inside it, so a full-height side panel in the nav template shrinks to the bar's height. Bootstrap already puts `transform: translate3d(0, 0, 0)` on `.navbar-fixed-top`, so such a panel needs `transform: none` on the bar as well as the background and the blur on the bar's `::before`. Bootstrap's clearfix already gives that pseudo-element `display: table`, and an absolutely positioned table with `inset: 0` shrinks to 0 by 0, so the layer never paints until you set `display: block`:
+
+```css
+.hg-minimalist-theme .hg-header.navbar { background: transparent; transform: none; }
+.hg-minimalist-theme .hg-header.navbar::before {
+  display: block; position: absolute; inset: 0; z-index: -1;
+  background: rgba(255, 255, 255, .8); backdrop-filter: blur(12px);
+}
+```
+
+`.container`, `.row`, `.nav` and `.clearfix` carry the same clearfix, on `::after` too.

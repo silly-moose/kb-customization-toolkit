@@ -1,8 +1,9 @@
 /* ==========================================================================
    LIGHT AND DARK MODE (KB Customization Toolkit, process-docs/light-dark-mode/)
-   Goes FIRST in Custom <head>, inside <script>...</script>, so the mode is set before the page
-   draws. Settings go in window.KB_THEME_CONFIG, in a <script> just above this one (README,
-   "Settings"). Don't edit this file in a build; log anything that needs a code change.
+   Goes FIRST in Custom <head>, inside a script element, so the mode is set before the page
+   draws. Settings go in window.KB_THEME_CONFIG, in a script element just above this one (README,
+   "Settings"). Never write a closing script tag in this file, even in a comment: the browser
+   ends the script there. Don't edit this file in a build; log anything that needs a code change.
 
    What it does:
    1. Sets data-kb-theme="light" or "dark" on <html>: the reader's saved choice, else the KB's

@@ -131,7 +131,7 @@ The theme class is generated as `hg-{theme_name}-theme`; `theme_name` is one of 
 | Element | Default Value |
 |---------|---------------|
 | `.hg-article` (article content) | `max-width: 800px; margin: 0 auto; height: 100%; line-height: 1.5; border: none`. **Minimalist raises the cap to `max-width: 930px`** (`.hg-minimalist-theme .hg-article`, `ko-css.css`), on every page type including the homepage, and on the 2-column layout the TOC panel leaves a left margin beside it (about 235px measured). A full-width homepage grid therefore needs `.hg-home-page .ko-content-cntr .hg-article { max-width: none; margin: 0 }`. On a **1-column homepage** `.hg-1column-layout.hg-home-page .hg-article` widens to `max-width: 1100px`. |
-| `.ko-content-cntr` (content column, non-homepage) | `.hg-minimalist-theme:not(.hg-home-page) .ko-content-cntr { max-width: 900px; margin: 0 auto }` (no width cap on the homepage) |
+| `.ko-content-cntr` (content column, non-homepage) | `.hg-minimalist-theme:not(.hg-home-page) .ko-content-cntr { max-width: 900px; margin: 0 auto }` (no width cap on the homepage). A wider `max-width` on plain `.hg-minimalist-theme .ko-content-cntr` loses to it without a sign, and a wide table on a search or category page then looks cut off; repeat KO's selector, or use `#ko-article-cntr .ko-content-cntr` |
 | `.documentation-body` | `padding: 0 15px`; Minimalist adds `min-height: 100%` |
 | `.hg-site-body` | `margin-top: 100px; position: relative` (room for the fixed header) |
 | `.hg-site-body .documentation-article` | Base: `padding: 10px 20px 40px 20px; min-height: calc(100vh - 60px)`. **Minimalist overrides both**: `.hg-minimalist-theme .hg-site-body .documentation-article { padding: 1em 20px; min-height: calc(100vh - 110px); box-shadow: none }` (`calc(100vh - 160px)` when the body also carries `.hg-editor-bar`). At ≤991px, non-homepage pages drop to `padding: 1em`. |
@@ -355,6 +355,8 @@ Two markup facts worth knowing (`help/partials/toc.phtml`, `help/tableofcontents
 |----------|---------------|
 | `.hg-ratings` | Rating widget container |
 | `.hg-helpful`, `.hg-unhelpful` | Thumbs up / down (colors come from generated accent rules) |
+
+**A theme's own "Was this helpful?" block can record votes in KO's Article Ratings report.** `[template("rating")]` renders hidden inputs `.ko-rating-rootpath`, `.ko-rating-pid`, `.ko-rating-acntID` and `.ko-rating-aid` with either rating type (nothing on an article whose ratings are removed). Hide the stock block and send what `ko-ratings.js` sends: a GET to `/<root>/feedback/pid/<pid>/acc/<acntID>/aid/<aid>/rating/helpful`, or `unhelpful`, or `1` to `5` for stars. KO answers `success`, or `nope` to a second vote on the same article within 60 seconds. It is KO's internal address, not a documented API. Each test click is a real vote in the customer's report.
 
 ### Comments
 

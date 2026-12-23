@@ -38,6 +38,8 @@ Switching to light puts every author color back as written. Late content (a slid
 7. **Authors' colors.** Before the first version, count articles that set inline colors (CLAUDE-RULES, "At the Start of Each Session", step 2) and say what the script will do with them.
 8. **Check it** (below), then record in the CHANGES file which toolkit commit the files came from (`git log -1 --format=%h -- process-docs/light-dark-mode`) and any settings the build uses.
 
+**A theme that is already dark and is adding a light mode** usually takes the script alone. It styles every component through its own tokens, and the component rules in `light-dark-mode.css` would fight those, so leave that file out. Write the light values unkeyed on `:root`, move the dark values under `html[data-kb-theme="dark"]` inside `@media screen`, and key the theme's other dark-only rules the same way. Set `toggle: false` when the theme has its own switch, whose buttons call `KBTheme.set('light')` and `KBTheme.set('dark')`; otherwise copy the switch styles from the CSS file. Set `authorColors: false` only when the theme already has rules for authors' inline colors. Steps 5 to 8 still apply.
+
 ### Settings
 
 Put this block in Custom `<head>` above the script, with only the keys you need:
@@ -114,4 +116,5 @@ Tell the customer these at the start, and record them in the CHANGES file's "Not
 
 | Toolkit version | Notes |
 |---|---|
+| 1.1 (2026-12-22) | The script's header comment held a literal closing script tag, which ended the inline script there and printed the rest on the page; reworded. The author's "View as a reader" window stays light. |
 | 1.0 (2026-11-21) | First toolkit copy, from three production themes: the head script and chatbot sync of the first (October 2026), the injected switch, change event and author-color contrast check of the other two (November 2026). One attribute name (`data-kb-theme`) for every build, a configurable default mode, fills and borders handled in the script instead of by attribute-string CSS, and token re-points for the accessibility layer and guided paths added. |

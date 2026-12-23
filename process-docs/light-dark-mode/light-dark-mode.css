@@ -250,6 +250,9 @@ html.kb-theme-switching :not(.kb-theme-toggle, .kb-theme-toggle *)::after { tran
   html[data-kb-theme="dark"] .hg-site .dropdown-menu > li > a { color: var(--dm-text); }
   html[data-kb-theme="dark"] .hg-site .dropdown-menu > li > a:is(:hover, :focus) { background: var(--dm-tint); color: var(--dm-heading); }
   html[data-kb-theme="dark"] .hg-site :is(.modal-header, .modal-footer, .panel-heading, .popover-title) { border-color: var(--dm-line); }
+  /* The author's "View as a reader" window stays light: KO forces its text to #333 (quirks §39) */
+  html[data-kb-theme="dark"] .hg-site #ko-rgroup-assume .modal-content { background-color: #fff; }
+  html[data-kb-theme="dark"] .hg-site #ko-rgroup-assume a.link { color: #1d5fa8; }
   html[data-kb-theme="dark"] .hg-site :is(.popover-title, .panel-heading) { background: var(--dm-surface); color: var(--dm-heading); }
   html[data-kb-theme="dark"] .hg-site .popover.top > .arrow:after { border-top-color: var(--dm-raised); }
   html[data-kb-theme="dark"] .hg-site .popover.bottom > .arrow:after { border-bottom-color: var(--dm-raised); }
