@@ -76,7 +76,7 @@ For full documentation, see: https://support.knowledgeowl.com/help/look-and-feel
 [§40](#40-the-sidebar-toc-contains-the-full-article-tree-a-no-auth-all-articles-source) sidebar TOC holds the full article tree (**conditional: verify per KB**) ·
 [§51](#51-recent-articles-from-category-x-on-the-homepage-no-merge-code-exists-and-the-simplest-fix-is-a-same-origin-fetch) recent articles from a category on the homepage (**no merge code; same-origin fetch**) ·
 [§54](#54-custom-content-and-topic-categories-render-through-the-article-template-with-an-empty-body) category Thumbnail / Banner fields write to the backing ARTICLE ·
-[§55](#55-ko_api-merge-codes-need-a-scoped-key-render-single-use-urls-and-fail-with-http-200) **`[ko_api(...)]`: scoped key, single-use URLs, errors are HTTP 200** ·
+[§55](#55-ko_api-merge-codes-need-a-read-only-key-render-single-use-urls-and-fail-with-http-200) **`[ko_api(...)]`: read-only key, snippets only, single-use URLs, errors are HTTP 200** ·
 [§58](#58-the-seeded-backtotop-snippet-can-be-empty) seeded `backToTop` snippet can be **empty** (no arrow) ·
 [§62](#62-a-toggle-subcategory-has-no-address-in-the-table-of-contents) a Toggle category's TOC link is `javascript:void(0);`
 
@@ -1052,13 +1052,13 @@ A common customer ask with a non-obvious answer. Every natural assumption fails,
 - `KbRenderer`'s template map has only `pop-articles`, `new-articles` and `up-articles`, all **KB-wide**; there is no per-category variant.
 - `content-list` and `panel-list` return an empty string unless the current page **is** a category (`$this->article->category_view`), so they do nothing on the homepage.
 - Merge-code arguments (`[template("x,a=1")]`) are parsed into `mergeCodeParams`, but **only `icon-cats` reads them** (`max`, `col`, `desc`; see §37). Arguments on any other code are silently ignored.
-- KO's own support KB does it with `[ko_api(articles|{…filter…}|)]` inside a Library snippet, which `resolveApiMacros()` rewrites to a `/help/ko-api/…` URL for the browser to fetch. That macro is expanded **only** on the `{{snippet.…}}` path (it cannot go straight into Custom HTML) and needs a scoped **API key on the account** (§55). So that route always implies KO Admin work, not just theme work.
+- KO's own support KB does it with `[ko_api(article|{…filter…})]` inside a Library snippet, which `resolveApiMacros()` rewrites to a `/help/ko-api/…` URL for the browser to fetch. That macro is expanded **only** on the `{{snippet.…}}` path (it cannot go straight into Custom HTML) and needs a read-only **API key on the account** (§55). So that route always implies KO Admin work, not just theme work.
 
 **The simplest thing that works needs none of that.** The category's own page is already a same-origin HTML listing of its articles, so ~40 lines of vanilla JS in Custom HTML can fetch it and lift the links, with zero admin involvement. Three implementation notes that cost real debugging:
 
 1. **Listings live in different containers per category layout**, so use a fallback chain, not one selector: `.blog-article-cntr` (Blog), `.category-list` / `.article-block` (Default), `.article-container`, `.faq-content-list-container`, `.topic-toc-item` (Topic quick links).
 2. **In Default-layout categories the whole tile is one `<a>` wrapping heading and description**, so raw `textContent` yields `"Categories Categories are like folders…"`. Read an inner heading (`h3`, `.category-header`) or the link's `title` attribute instead.
-3. **`fetch(url, { credentials: 'same-origin' })` makes reader permissions work for free**: the reader only receives what they may see. That is a genuine advantage over an API key, which returns whatever the key is scoped to regardless of who is looking.
+3. **`fetch(url, { credentials: 'same-origin' })` makes reader permissions work for free**: the reader only receives what they may see. That is a genuine advantage over an API key, which returns whatever the key covers regardless of who is looking, unless the call's filter uses `%cur_reader_groups%`.
 
 Verified live across Blog and Default layouts and a 404 (where the column degrades to its heading and "View more…" button). Two graceful-degradation facts if you do go the snippet route: KO replaces a missing `{{snippet.x}}` with an **empty string**, so a column can ship as heading + button today and light up once the snippet exists; and a snippet's `<style>`/`<script>` loads after Custom CSS (§47).
 
@@ -1125,15 +1125,15 @@ Three ways out, cheapest first:
 
 **Related, and useful:** Custom content and Topic are exactly the two types whose editor exposes **Thumbnail** and **Banner** fields (`kb/partials/category-editor.phtml` gates both on `type == 'content' || type == 'topic'`). Both write to the category's backing **article** (`art-thumbnail-url` / `art-banner-url`), which is why `[article("banner")]` in the Article template really does print a category's banner on its landing page. On a Default category the fields are not offered and the merge code prints nothing.
 
-## 55. `[ko_api(...)]` Merge Codes Need a Scoped Key, Render Single-Use URLs, and Fail With HTTP 200
+## 55. `[ko_api(...)]` Merge Codes Need a Read-Only Key, Render Single-Use URLs, and Fail With HTTP 200
 
-`[ko_api(...)]` lets a template or snippet call KO's own API with no key in the page: `KbRenderer` renders each call as a one-time URL that the page then fetches. Three things about it are not in the support docs:
+`[ko_api(...)]` lets a snippet call KO's own API with no key in the page: `KbRenderer` renders each call as a one-time URL that the page then fetches. The syntax and the variables are in the support article "API calls in snippets" (https://support.knowledgeowl.com/help/api-calls-in-snippets).
 
-- **The KB needs a scoped API key with Read on the exact objects the call touches** (Article, Tag, and so on). A legacy or read/write key on the account does not count: the rendered URL answers 200 with `{"error":"No available API key"}` (`KbRenderer.php`). Creating the key is an account-level change on the customer's account, so plan it into the deploy steps and tell the customer it exists (read-only, used only by the theme).
-- **Each rendered URL is single-use.** A second GET returns `{"error":"Invalid call"}` (`HelpController.php`). To debug, `fetch()` the page HTML for a fresh render and call each URL once; never re-use a URL the page has already consumed.
-- **Errors come back as HTTP 200 with an `error` key**, so a status check passes. A snippet must treat `error` in the JSON as a failure. (KO's REST API does the same: errors are 200 with `valid: false`.)
+- **The account needs a read-only API key that covers the exact object the call reads** (Article, Tag, and so on). KO picks it per call. If the account has a legacy key with GET-only permission, KO uses that one for every call and ignores scoped keys; otherwise it uses the first scoped key with Read on that object in the KB the filter's `project_id` names (`%cur_kb_id%` works). A key with any write permission does not count. With no match, the rendered URL answers 200 with `{"error":"No available API key"}` (`KbRenderer::snippetApiKeys()`). Creating the key is an account-level change on the customer's account, so plan it into the deploy steps and tell the customer it exists (read-only, used only by the theme).
+- **Each rendered URL is single-use.** A second GET returns `{"error":"Invalid call"}` (`HelpController.php`). To debug, `fetch()` the page HTML for a fresh render and call each URL once; never re-use a URL the page has already consumed. An unused URL lasts an hour, but one that holds an error lasts 60 seconds and then also says `Invalid call`, so read the error right after the render.
+- **Errors come back as HTTP 200**, so a status check passes and jQuery's `.fail()`, which the support article's examples use, never runs. A snippet must treat any response without `valid: true` as a failure: a problem with the merge code or the key returns only an `error` key, while an error from the API itself returns `valid: false` with the message in `data`, as KO's REST API does.
 
-Known to work: the merge code inside a snippet embedded from a Custom HTML template (`{{snippet.x}}` at the end of the Article template, or in the Body template, which also reaches Default category pages), and `%cur_cat_id%` resolving on custom-content (§54) and Default category pages. Not tested: `[ko_api(...)]` written directly in a template with no snippet.
+Known to work: the merge code inside a snippet embedded from a Custom HTML template (`{{snippet.x}}` at the end of the Article template, or in the Body template, which also reaches Default category pages), and `%cur_cat_id%` resolving on custom-content (§54) and Default category pages. KO expands the merge code only in a snippet's own text (`resolveApiMacros()` has no other caller), so `[ko_api(...)]` written directly in Custom HTML or an article stays on the page as plain text.
 
 ## 56. Under Google Tag Manager, Send Events With `dataLayer.push`, Not `gtag('event')`
 
