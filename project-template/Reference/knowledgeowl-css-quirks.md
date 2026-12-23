@@ -1052,7 +1052,7 @@ A common customer ask with a non-obvious answer. Every natural assumption fails,
 - `KbRenderer`'s template map has only `pop-articles`, `new-articles` and `up-articles`, all **KB-wide**; there is no per-category variant.
 - `content-list` and `panel-list` return an empty string unless the current page **is** a category (`$this->article->category_view`), so they do nothing on the homepage.
 - Merge-code arguments (`[template("x,a=1")]`) are parsed into `mergeCodeParams`, but **only `icon-cats` reads them** (`max`, `col`, `desc`; see §37). Arguments on any other code are silently ignored.
-- KO's own support KB does it with `[ko_api(articles|{…filter…}|)]` inside a Library snippet, which `resolveApiMacros()` rewrites to a `/help/ko-api/…` URL for the browser to fetch. That macro is expanded **only** on the `{{snippet.…}}` path (it cannot go straight into Custom HTML) and needs an **API key on the account**, which is account-wide and not delegable (§40's warning). So that route always implies KO Admin work, not just theme work.
+- KO's own support KB does it with `[ko_api(articles|{…filter…}|)]` inside a Library snippet, which `resolveApiMacros()` rewrites to a `/help/ko-api/…` URL for the browser to fetch. That macro is expanded **only** on the `{{snippet.…}}` path (it cannot go straight into Custom HTML) and needs a scoped **API key on the account** (§55). So that route always implies KO Admin work, not just theme work.
 
 **The simplest thing that works needs none of that.** The category's own page is already a same-origin HTML listing of its articles, so ~40 lines of vanilla JS in Custom HTML can fetch it and lift the links, with zero admin involvement. Three implementation notes that cost real debugging:
 
