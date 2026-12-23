@@ -48,9 +48,11 @@
        dark nav); Claude then sets it as the logo by name in the deploy
      - Upload the favicon (Customize > Style > Style Settings > Favicon; it saves immediately)
      - Upload images to the KB's File Library
-     - Default Text, the homepage title, the legacy homepage Custom content, snippets
+     - The homepage title, the legacy homepage Custom content, snippets
      - Update category icons or descriptions
      - Configure redirect rules
+     Default Text labels: Claude changes them after a yes (05, "Default Text labels"). List each
+     one here with its current and new text.
 -->
 
 ## Not Covered by This Version
