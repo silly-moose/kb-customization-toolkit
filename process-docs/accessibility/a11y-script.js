@@ -9,8 +9,8 @@
    names for icon-only controls, form labels, dialogs, the feedback message and decorative images.
    Runs once the page has parsed, then again for pieces KnowledgeOwl adds later (the AI chatbot
    launcher, the back-to-top link, tile images a snippet inserts). Every step checks that its
-   element exists, so a page without it is left alone. The editor and PDFs never load Custom
-   <head>, so this runs only on reader pages.
+   element exists, so a page without it is left alone. The editor never loads Custom <head>, and
+   PDFs load it without its scripts, so this runs only on reader pages.
 
    KnowledgeOwl's own accessibility release (the Accessible theme and shared fixes for every theme)
    renders a .ko-skip-link on every page. When that link is present, the steps KnowledgeOwl now does

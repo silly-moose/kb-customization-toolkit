@@ -11,14 +11,19 @@
  *     palette: ['#222222', '#0055AA', '#F2F2F2'], // every brand color (backgrounds, borders)
  *     css: '',                                    // optional: candidate CSS to preview on each page
  *     width: 360, reader: true,                   // optional: phone width, and the reader layout
- *     contrast: true                              // optional: text below WCAG AA on its backdrop
+ *     contrast: true,                             // optional: text below WCAG AA on its backdrop
+ *     dark: true                                  // optional: dark mode, with the light/dark layer
  *   })
  *
  * Each path loads in a hidden same-origin iframe, 1280px wide unless `width` says otherwise;
  * `reader: true` removes `is-author` from its body so a signed-in session gets the reader
- * layout. Every result has `overflow` (null, or the page's scrollWidth and up to three
- * elements that stick out past the right edge) and `squashed` (article images shown at a
- * different aspect ratio from the file's). For every visible element
+ * layout. CSS transitions are off in every iframe, so a color set by `css` or `dark` reads as
+ * its final value. `dark: true` is for a KB with the light/dark layer, which keeps framed pages
+ * light: it chooses Dark for the page you run it from (saved, like the switch), then turns each
+ * iframe dark through that layer's KBTheme.set. Every result has `overflow` (null, or the
+ * page's scrollWidth and up to three elements that stick out past the right edge) and
+ * `squashed` (article images shown at a different aspect ratio from the file's). For every
+ * visible element
  * the scan reports text in a font outside `fonts`, text in a color outside `text`, and
  * backgrounds and borders outside `palette`, with up to three examples each. With
  * `contrast`, `contrast` lists text under 4.5:1 (3:1 for large text) against the
@@ -35,7 +40,17 @@
   const hex = h => { const n = parseInt(h.replace('#', ''), 16); return `rgb(${n >> 16}, ${(n >> 8) & 255}, ${n & 255})`; };
   const base = c => c.replace(/rgba\((\d+), (\d+), (\d+), [\d.]+\)/, 'rgb($1, $2, $3)');
   const SKIP = '[class*="admin-bar"], [class*="editor-bar"], .author-bar, .osano-cm-window, .osano-cm-widget, script, style, noscript';
-  const rgba = c => { const m = /rgba?\(([^)]+)\)/.exec(c); if (!m) return null; const p = m[1].split(/[\s,/]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; };
+  // Computed colors read as rgb() unless the CSS uses color-mix(), oklch() and the like; one canvas pixel converts those.
+  const px = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+  const other = {};
+  const convert = c => {
+    if (c in other) return other[c];
+    if (!px || !CSS.supports('color', c)) return (other[c] = null);
+    px.clearRect(0, 0, 1, 1); px.fillStyle = c; px.fillRect(0, 0, 1, 1);
+    const d = px.getImageData(0, 0, 1, 1).data;
+    return (other[c] = [d[0], d[1], d[2], d[3] / 255]);
+  };
+  const rgba = c => { const m = /^rgba?\(([^)]+)\)/.exec(c); if (!m) return convert(c); const p = m[1].split(/[\s,/]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; };
   const over = (top, under) => [0, 1, 2].map(i => top[i] * top[3] + under[i] * (1 - top[3])).concat(1);
   const lum = c => c.slice(0, 3).map(v => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
   const ratio = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
@@ -99,6 +114,10 @@
 
   async function run(paths, opts = {}) {
     const results = [];
+    if (opts.dark) {
+      if (!window.KBTheme) throw new Error('dark: this page has no light/dark layer (window.KBTheme)');
+      window.KBTheme.set('dark');   // saved first, so no iframe changes the saved choice under another
+    }
     for (const p of paths) {
       const f = document.createElement('iframe');
       const w = opts.width || 1280;
@@ -107,7 +126,14 @@
       await new Promise(r => { f.onload = r; f.src = p; setTimeout(r, 15000); });
       try {
         if (opts.reader) f.contentDocument.body.classList.remove('is-author');
-        if (opts.css) { const st = f.contentDocument.createElement('style'); st.textContent = opts.css; f.contentDocument.head.appendChild(st); }
+        const addCss = css => { const st = f.contentDocument.createElement('style'); st.textContent = css; f.contentDocument.head.appendChild(st); };
+        addCss('*, *::before, *::after { transition: none !important; }');
+        if (opts.css) addCss(opts.css);
+        if (opts.dark) {
+          const t = f.contentWindow.KBTheme;
+          if (!t) throw new Error('dark: no light/dark layer on this page');
+          t.set('dark');
+        }
         await new Promise(r => setTimeout(r, 1500));
         await f.contentDocument.fonts.ready;
         results.push({ asked: p, ...scan(f.contentWindow, opts) });
@@ -149,5 +175,5 @@
   }
 
   window.koAudit = { scan, run, simulateLoginMessages, simulateReaderUpdate, printView };
-  return 'koAudit ready: koAudit.run(paths, {fonts, text, palette, css, width, reader, contrast})';
+  return 'koAudit ready: koAudit.run(paths, {fonts, text, palette, css, width, reader, contrast, dark})';
 })();

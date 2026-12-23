@@ -9,7 +9,7 @@
 
 Facts about the KB settled **once** during setup, so later sessions don't re-check the live KB for them. Claude fills these in during the first session and reads them afterward.
 
-- **Homepage Custom content (legacy):** [empty / in use] — Customize > Homepage > Homepage content > Custom content. Every drift read checks it again; update this line when the answer changes. When it is `in use`, a current-state folder includes `homepage-custom-content.html`.
+- **Homepage Custom content (legacy):** [empty / in use] — Customize > Homepage > Homepage content > Custom content. Every drift read checks it again; update this line when the answer changes. A current-state folder includes `homepage-custom-content.html` either way.
 - **Started from:** [customer's existing code / stock Minimalist defaults] — what the `no-changes` baseline was populated with. Leave unfilled on a project set up before this section existed; don't guess it retroactively.
 - **Base theme:** [theme_name, locked or not]: from `unpack`'s "Theme:" line. A Classic KB needs a switch to Minimalist before a Minimalist-scoped theme works (05, "Switching the base theme").
 - **Back-to-top snippet:** [filled / empty / not used]: whether the `backToTop` snippet behind `{{snippet.backToTop}}` in the Body template has content. KnowledgeOwl can seed it empty (quirks-doc §58); if `empty`, the fix goes in a version's deploy steps.

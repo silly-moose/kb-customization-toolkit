@@ -1088,12 +1088,12 @@ getComputedStyle(document.documentElement).fontSize   // "10px" on a KO reader p
 
 ## 53. Login, Restricted Access and 404 Each Swap a Different Part of the Layout
 
-All three render inside the normal `site-wrapper.phtml` shell, so each gets the `<head>`, the theme class and the footer JS. What differs is which of the 12 fields supplies the body, whether the Top Navigation HTML renders at all, and what page class lands on `<body>`. `KbRenderer::userBody()` and `navContents()` are the authority; both branch on the same `login` / `errorPage` / `readerSubscriptions` flags.
+All three render inside the normal `site-wrapper.phtml` shell, so each gets the `<head>`, the theme class and the footer JS. What differs is which of the 12 fields supplies the body, whether the Top Navigation HTML renders at all, and what page class lands on `<body>`. `KbRenderer::userBody()`, `navContents()` and `renderSite()` are the authority; all three branch on the same `login` / `errorPage` / `readerSubscriptions` flags.
 
 | Page | URL | Body comes from | Top Navigation HTML | `<body>` page class |
 |---|---|---|---|---|
-| Reader login | `/<root>/login` | **Login HTML** (field 6) | suppressed (empty string) | `hg-login-page` |
-| Manage reader subscriptions | `/<root>/manage-subscriptions` | **Manage Reader Subs HTML** (field 7) | renders | `ko-manage-subscriptions-page` |
+| Reader login | `/<root>/readerlogin` | **Login HTML** (field 6) | suppressed (empty string) | `hg-login-page` |
+| Manage reader subscriptions | `/<root>/manage-subscriptions` | **Manage Reader Subs HTML** (field 7) | suppressed (`renderSite()` removes `[template("nav-head")]`) | `ko-manage-subscriptions-page` |
 | Restricted access | `/<root>/noaccess` | **Login HTML** (field 6), with the **Restricted Access HTML** (field 9) printed into it by `[template("login-page")]` | suppressed | **none** |
 | 404 | any bad URL | fixed `error-body` themer template, with the **404 HTML** (field 8) printed into it by `[template("login-page")]` | **renders** | `ko-error-page` |
 
@@ -1101,7 +1101,7 @@ Three consequences, each of which has cost a deploy:
 
 1. **The Restricted Access page gets no page class at all.** `HelpController::noaccessAction()` never assigns `__pageName`. So any rule scoped `body.hg-login-page …` misses it, and a freshly restyled login page leaves this one looking stock even though it is sitting inside the very `.container.login-container` your Login HTML defines. Either scope to `.login-container` / `.hg-site-login` (the stock Restricted Access template supplies the latter), or add the class yourself with a one-line script in the Restricted Access HTML. The other way round, content meant for the sign-in page alone (a landing section around the form) also shows on Restricted Access and the set-new-password page, which shares `hg-login-page`; scope it to `body.hg-login-page:has(form[action*="readerlogin-auth"])`, the sign-in form (`readerlogin.phtml`; the password update posts to `readerupdate-save`).
 2. **The 404 page does show the Top Navigation HTML.** The support article says Body and Top Navigation HTML do not display there. Body is right, nav is not: `navContents()` returns an empty string only when `login && !errorPage && !readerSubscriptions`, and the 404 route sets `errorPage`. Expect the nav to be present and style it. There is no footer and no TOC.
-3. **`/<root>/noaccess` renders for anyone, logged in or not.** That makes it the cheapest way to test restricted-access styling; you do not need a reader account that lacks permissions. Add it to the post-deploy pass whenever the login page is restyled, since the two share a body field and diverge on everything else.
+3. **`/<root>/noaccess` renders for anyone, logged in or not.** That makes it the cheapest way to test restricted-access styling; you do not need a reader account that lacks permissions. Add it to the post-deploy pass whenever the login page is restyled, since the two share a body field and diverge on everything else. **Not on a trial KB that isn't allowed to be public:** since 2026-11-18, signed-out visitors there get KnowledgeOwl's own login, Restricted Access and 404 pages, with no Custom HTML, Custom `<head>` or Custom CSS (`KbRenderer::hidesTrialCustomizations()`; read from KO's code, not yet seen on a live trial KB). Check those pages signed in as an author; if the login page sends you to the homepage, add `?hg_themer=true` to its address.
 
 ## 54. Custom-Content and Topic Categories Render Through the ARTICLE Template, With an Empty Body
 

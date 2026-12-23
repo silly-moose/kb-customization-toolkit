@@ -177,14 +177,14 @@ When returning to a project after any gap — whether days, weeks, or months —
 
 **Check the live KB for drift if more than one day has passed since the latest version or `current-state` folder** (or sooner if you know that you or the customer made changes directly in KnowledgeOwl). The customer (or another teammate) may have made changes outside this system in the meantime. Claude reads the live KB through the built-in browser and compares every field and Style Settings value (colors, fonts, logo) with the project's files (the drift check in `05-BROWSER_CAPTURE_AND_DEPLOY.md`). If everything matches, it says which version each field is at, adds a row to `DEPLOYMENTS.md`, and carries on with no new folder. If any field or Style Setting matches no local file, it records the live KB in a `current-state` folder: a customer who switches a font in Style Settings changes no code field, but the next version folder, copied from the last one, would switch it back. The check also notes any Style page save made outside the project since the last state it accepted, even when nothing differs.
 
-A `current-state` folder holds the 12 code fields as they are live, `style-settings-colors.md` (the Style Settings colors, fonts and logo), and fresh HTML snapshots of reader pages. Claude writes all of them from the live read. If the KB uses the legacy Homepage Custom content field, the folder also gets `homepage-custom-content.html`, from Customize > Homepage > Homepage content > Custom content. Whether it is in use is recorded in the `# Baseline` section of `.claude/rules/project.md`, and every drift read checks the field again, since that answer can go stale.
+A `current-state` folder holds the 12 code fields as they are live, `style-settings-colors.md` (the Style Settings colors, fonts and logo), and fresh HTML snapshots of reader pages. Claude writes all of them from the live read. The folder also gets `homepage-custom-content.html`, the legacy field at Customize > Homepage > Homepage content > Custom content (an empty file when the field is empty). Whether it is in use is recorded in the `# Baseline` section of `.claude/rules/project.md`, and every drift read checks the field again, since that answer can go stale.
 
 Without the built-in browser (a terminal or IDE session), drift can't be checked, so the user pastes each field and snapshot into a new `current-state` folder every time (05's manual path).
 
 ### Steps
 
 1. **Run the drift check.** If every field and Style Settings value matches a local file, stop here: no folder, and the next version folder copies from the latest version as usual.
-2. **Create a `YYYY.MM.DD-current-state` folder** (using today's date). `kb_io.py unpack --into` writes the 12 code files and `style-settings-colors.md` from the live read, and Claude takes fresh HTML snapshots of the same reader pages the most recent version folder has snapshots of. It also writes `homepage-custom-content.html` when the legacy Homepage Custom content field holds anything, since the drift read includes it; when that changes the `# Baseline` answer, Claude updates it. On the manual path the user pastes each field and snapshot instead (Chrome DevTools > Elements > right-click `<html>` > Copy outerHTML), and updates `style-settings-colors.md` only if the Style Settings may have changed.
+2. **Create a `YYYY.MM.DD-current-state` folder** (using today's date). `kb_io.py unpack --into` writes the 12 code files and `style-settings-colors.md` from the live read, and Claude takes fresh HTML snapshots of the same reader pages the most recent version folder has snapshots of. It also writes `homepage-custom-content.html`, empty when the legacy field is, since the drift read includes it; when that changes the `# Baseline` answer, Claude updates it. On the manual path the user pastes each field and snapshot instead (Chrome DevTools > Elements > right-click `<html>` > Copy outerHTML), and updates `style-settings-colors.md` only if the Style Settings may have changed.
 3. **Confirm the capture came from the right KB.** If the project has both a sandbox and a live KB, it's easy to snapshot the wrong one, and the mistake is invisible once the code is in the folder. On one project the target was a sandbox but the code files and both HTML snapshots came from live; the two had diverged in both directions, so the wrong baseline would have silently reverted real work. `read()` reports the host it read and `unpack --snapshot` reports each snapshot's `rel="canonical"` host. Claude checks both against the targets in `.claude/rules/project.md` and states which KB it captured. If it's the wrong one, recapture rather than reconcile.
 4. **Document what changed since the last version:** see "CHANGES File in Current-State Folders" below.
 5. **Lock the folder** once all files are in place (code files, HTML snapshots, `style-settings-colors.md`, and the CHANGES file), run `chmod -R a-w YYYY.MM.DD-current-state/` to make it read-only.
@@ -246,7 +246,7 @@ Project/
 
 **Key points:**
 - The `no-changes` folder remains untouched — it's still the original baseline
-- Check for drift if more than one day has passed since the last session (or sooner if changes were made). Create a `current-state` folder only when the live KB has changed, or every time on the manual path
+- Check for drift if more than one day has passed since the latest version or `current-state` folder (or sooner if changes were made). Create a `current-state` folder only when the live KB has changed, or every time on the manual path
 - Version numbering continues incrementing as usual
 
 ---
@@ -266,7 +266,7 @@ Hence the recipe: list every distinct token and count first, apply longest-first
 
 ## Customer-Facing Docs — mirror paths that are really anchors
 
-The rule lives in `CLAUDE-RULES.md` → "Customer-Facing Docs." These are the confirmed cases where a `support-kb` mirror filename does **not** correspond to a live URL — the mirror has a standalone `.md` file, but on the live site the topic is a section inside a parent article:
+The rule lives in `CLAUDE-RULES.md` → "Customer-Facing Docs." These are the confirmed cases where a `support-kb` Markdown filename (a connector result's id, or a file in a clone) does **not** correspond to a live URL: there is a standalone `.md` file, but on the live site the topic is a section inside a parent article:
 
 | Mirror file | Actual live URL |
 |---|---|

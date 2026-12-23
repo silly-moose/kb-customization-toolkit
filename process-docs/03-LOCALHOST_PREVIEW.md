@@ -72,7 +72,7 @@ The whole trick is that you **generate the Style-Settings block yourself** inste
 
 1. Start from the `no-changes` folder's `full-html-snapshot-*.html`.
 2. Build the Style-Settings CSS from your **proposed** swatches, using KO's selector map (`knowledgeowl-css-defaults.md` → "Theme Builder Color Mapping"). This is the piece a snapshot can't give you — its embedded block reflects the KB's colors *when it was captured*.
-3. Prepend that block to your new Custom CSS, and put the result inside the snapshot's **first inline `<style>`** — i.e. in the same position, and the same order, as the real page.
+3. Prepend that block to your new Custom CSS, and put the result inside the snapshot's **inline `<style>` that holds the Style Settings rules** (the one containing `.cke_editable h1`, which is not always the first), so it sits in the same position, and the same order, as on the real page.
 4. Hide the author bar so it doesn't skew layout. It is `div.author-bar.visible-lg.visible-md` (plus the fixed `#ko-ai-chatbot` and `#ko-ai-chatbot-btn` widgets on a KB with the chatbot), and an inline `style="display:none"` loses to Bootstrap's `.visible-lg { display: block !important }`, so put `.author-bar, #ko-ai-chatbot, #ko-ai-chatbot-btn { display: none !important }` in the injected CSS instead.
 
 Everything else loads for free: the snapshot's stylesheet `<link>`s are **absolute CDN URLs**, so KO's real platform CSS arrives exactly as it does in production.
@@ -209,7 +209,7 @@ For **geometry** — widths, positions, overlaps, whether something is centered 
 
 **The converse also holds: measurements can't tell you a layout looks right.** They answer "is this element the width I intended," never "do these elements read as a coherent column." A per-element `max-width` is the classic case — cap the paragraphs at `88ch` while the `h1` and dividers stay full-width, and every measured number is correct while the page reads as ragged, with a large empty gutter. Rule of thumb: a per-element cap only looks right when **most siblings share it**. Measure for geometry, then **screenshot at the target viewport before handing the change over** (also in `CLAUDE-RULES.md` → Deployment Instructions).
 
-To find which element paints a hover/active style, hover it and inspect the hover chain: `[...document.querySelectorAll(':hover')].map(e => [e.className, getComputedStyle(e).backgroundColor])`. That's how you pin down, e.g., whether a TOC highlight lives on the link or the `<li>` (see `knowledgeowl-css-quirks.md` #24).
+To find which element paints a hover/active style, hover it with the browser tool's hover action (an event sent from JavaScript doesn't trigger `:hover`) and inspect the hover chain: `[...document.querySelectorAll(':hover')].map(e => [e.className, getComputedStyle(e).backgroundColor])`. That's how you pin down, e.g., whether a TOC highlight lives on the link or the `<li>` (see `knowledgeowl-css-quirks.md` #24).
 
 > **Clicks may be in SCREENSHOT-pixel space, not CSS pixels.** A preview screenshot (say 800×450) is a *scaled* view of the CSS viewport (say 1280×720), so passing a CSS coordinate from `getBoundingClientRect()` straight to a click misses the target **with no error** — two false-negative clicks were burned before this was diagnosed. Three ways out, best first:
 > - **Click by element reference** rather than by coordinate, if the tooling can target an element directly. No arithmetic, nothing to get wrong.

@@ -349,7 +349,7 @@ Your project should look like this:
 
 **Note:** Process docs (`00-README.md`, `01-KB_CUSTOMIZATION_PROJECT_SETUP.md`, etc.) are not included in customer folders. They live in the template repo and Claude fetches them on demand.
 
-**Claude automatically protects the backup folder.** During your first session, once the capture is complete (code files, HTML snapshots and `style-settings-colors.md`), Claude runs `chmod -R a-w YYYY.MM.DD-no-changes/` to make the folder read-only, preventing accidental edits. It does the same for every `current-state` folder. If you need to correct a setup mistake before any real work has started, ask Claude to unlock the folder for you (or run `chmod -R u+w [folder-name]/` yourself).
+**Claude automatically protects the backup folder.** During your first session, once the capture is complete (code files, HTML snapshots and `style-settings-colors.md`), Claude runs `chmod -R a-w YYYY.MM.DD-no-changes/` to make the folder read-only, preventing accidental edits. It does the same for every `current-state` folder. Only a folder locked by mistake while it still held the template placeholders is unlocked (`chmod -R u+w [folder-name]/`), filled, and locked again. A baseline that was actually captured stays locked: Claude puts a correction in a new `current-state` folder (`CLAUDE-RULES.md`, "Never Modify").
 
 ---
 
@@ -366,8 +366,6 @@ Use the browser pane in the Claude app, not Chrome. Capture the baseline for [cu
 ```
 
 Claude will ask you to sign in to KnowledgeOwl in its browser pane, capture the baseline, settle the deployment target (asking only if the KB's name and the brief don't say), and build what the brief asks for. It will create versioned folders (e.g., `2026.01.28-v1`) as it works, and deploy each one after your yes. If you already filled the no-changes folder by hand (the manual path), ask it to review that folder instead.
-
-**Alternatively**, if you'd rather have Claude walk you through setup instead of doing it on your own first, see the guided setup prompts in "Starting a New Claude Code Session" in `00-README.md`.
 
 For guidance on starting subsequent sessions, see "Starting a New Claude Code Session" in `00-README.md`.
 

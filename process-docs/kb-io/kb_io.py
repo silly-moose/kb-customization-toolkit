@@ -26,7 +26,8 @@ process-docs/05-BROWSER_CAPTURE_AND_DEPLOY.md
       live value matches no local file until it is captured or approved with
       --overwrite: a field key (css, body ...), a setting key (font.title,
       colors.accent, logo.file ...) or `settings` for every setting.
-      --max-call lowers the chunk, patch and typed-text limits so each call
+      --max-call lowers the chunk, patch and typed-text limits (not the list of
+      pieces in a build, which always travels in the stage call) so each call
       file stays near N characters (default: about 30,000, what `cat` shows).
   inject
       Print the page call that fetches ko-style-io.js from the toolkit's
@@ -442,7 +443,8 @@ def resolve_fields(obj, have):
         elif sources:
             texts[key] = source_text(have, sources[0])
             if h12(texts[key]) != f['h']:
-                problems.append(f'{key}: local file {sources[0]} changed since `have`; run `have` again')
+                problems.append(f'{key}: local file {sources[0]} changed since `have`; read it again with `have` '
+                                'omitted for that field')
         else:
             problems.append(f'{key}: no text and no local match; run `have` again if a version folder or save is '
                             'newer than work/have.json, otherwise read it again with have omitted for that field')
@@ -794,7 +796,8 @@ def check_expect(obj, a, target, texts):
                 missed.append(key)
         if missed:
             print(f'Not kept: {", ".join(missed)}. No text on disk hashes to the deployed value, so a later '
-                  'correction made in this version folder will not plan; make it in a new version folder.')
+                  'correction will not plan. Before the next `have`, read the KB again with `have` omitted for '
+                  'each field named here, then `unpack --expect` that read, which keeps the text.')
         if kept:
             print(f'Kept the deployed text of {", ".join(kept)} in work/deployed/{plan["check"]["version"]}/ for `have`.')
             # Index it now, so the next unpack or plan knows these live fields without another `have`.
@@ -1182,6 +1185,7 @@ def settings_md_font(f):
 
 def cmd_plan(a):
     global CHUNK, PATCH_MAX, TYPED_MAX, CALL_MAX
+    shown = CALL_MAX
     if a.max_call:
         # Escaping grows a piece by a few percent on its way into a call, hence the margin.
         CALL_MAX = a.max_call
@@ -1227,7 +1231,8 @@ def cmd_plan(a):
         live_text = kb_text(live.get('pid', ''), key, fn, live_h, have)
         if sources and live_text is None:
             fail.append(f'{label}: {sources[0]} changed since `have` ran, and no other copy of the live text is on '
-                        'disk to patch against. Put the change in a new version folder, or put that file back.')
+                        f'disk to patch against. Without running `have` again, read the KB with `have` omitted for '
+                        f'{key}, `unpack` that read, and plan again; or put the file back as it was.')
             continue
         targets[fn] = target
         entry, how, weighed = None, '', []
@@ -1351,11 +1356,13 @@ def cmd_plan(a):
     if calls.exists():
         for old in calls.glob('*.js'):
             old.unlink()
+    # Names pad to one width, so they sort in the order to run; the semicolon lets several put() files share a call.
+    width = max(2, len(str(len(puts) + 1)))
     for n, line in enumerate(puts, 1):
-        write(calls / f'{n:02d}-put.js', f'(async()=>{{return await {line};}})()\n')
+        write(calls / f'{n:0{width}d}-put.js', f'(async()=>{{return await {line};}})();\n')
     stage = 'koIO.stage(' + json.dumps(page, ensure_ascii=False, separators=(',', ':')) \
         .replace('\u2028', '\\u2028').replace('\u2029', '\\u2029') + ')\n'
-    write(calls / f'{len(puts) + 1:02d}-stage.js', stage)
+    write(calls / f'{len(puts) + 1:0{width}d}-stage.js', stage)
     # Each field's text as planned, which the read-back keeps when the read gives no text that hashes to it.
     planned = WORK / 'planned'
     if planned.exists():
@@ -1363,11 +1370,19 @@ def cmd_plan(a):
             old.unlink()
     for fn, text in targets.items():
         write(planned / fn, as_file(text))
-    big = [p.name for p in sorted(calls.glob('*.js')) if len(read(p)) > CALL_MAX]
+    limit = max(shown, CALL_MAX)
+    big = [p.name for p in sorted(calls.glob('*.js')) if len(read(p)) > limit]
     if big:
         names = ', '.join(big[:3]) + (f' and {len(big) - 3} more' if len(big) > 3 else '')
-        print(f'Note: {names} {"is" if len(big) == 1 else "are"} over {CALL_MAX:,} characters (a tool result '
-              f'shows about 30,000, so `cat` spills more to a file). Plan again with --max-call {max(2000, CALL_MAX // 2)}.')
+        # What a lower --max-call can move out of the stage call: patches and a build's typed text.
+        loose = sum(len(js_json(f['edits'])) if f['via'] == 'patch' else
+                    sum(len(js_str(p['text'])) for p in f.get('pieces', []) if 'text' in p) for f in fields.values())
+        only_stage = big == [f'{len(puts) + 1:0{width}d}-stage.js']
+        print(f'Note: {names} {"is" if len(big) == 1 else "are"} over {limit:,} characters (a tool result '
+              f'shows about {shown:,}, so `cat` spills more to a file). '
+              + ('A lower --max-call would not bring it under, so print the file in parts of up to 25,000 characters '
+                 'and pass them joined as one call.' if CALL_MAX <= 2000 or (only_stage and len(stage) - loose > limit)
+                 else f'Plan again with --max-call {max(2000, CALL_MAX // 2)}.'))
     print(f'Deploy {vdir.name} to {live["host"]} (KB "{live.get("kbName", "?")}", project {live["pid"]}):')
     for line in lines:
         print('  ' + line)

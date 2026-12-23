@@ -80,7 +80,7 @@ The harness was tested against these scenarios:
 | Scenario | Expected | Got |
 |---|---|---|
 | Bad theme, no guard (light amber headings, pale links, pale body) | everything flagged | 12/12 FAIL |
-| Guard added, body-text rule still leaking | headings/links clear, body flagged with the *scoping* remedy | 6 STOCK + 3 FAIL, correct remedy |
+| Guard added, body-text rule still leaking | headings/links clear, body flagged with the *scoping* remedy | 9 STOCK + 3 FAIL, correct remedy |
 | Guard + body rule properly scoped per §29 | clean | "No regressions" |
 | Light Header tags colour set in Style Settings, no guard, Style-Settings rules in the slot (added 2026-10-03) | headings flagged | Heading 1 at 1.21:1, FAIL |
 | Same, with the slot empty (the pre-2026-10-03 harness) | shows the gap | Heading 1 read as STOCK: a false pass |

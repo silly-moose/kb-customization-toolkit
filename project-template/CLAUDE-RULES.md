@@ -130,7 +130,7 @@ These are the gates that must not be skipped. Each has a full section below or i
 
 *Authoritative reference: `02-VERSION_CONTROL_PROCESS.md` — "Returning to an Existing Project After a Gap".*
 
-A `YYYY.MM.DD-current-state` folder records the live KB when the drift check finds a change. `kb_io.py unpack --into` writes it from a live read: the 12 code files and `style-settings-colors.md`, plus `homepage-custom-content.html` when the legacy Homepage Custom content field holds anything (the drift read includes it). Claude also takes fresh HTML snapshots from reader pages (05).
+A `YYYY.MM.DD-current-state` folder records the live KB when the drift check finds a change. `kb_io.py unpack --into` writes it from a live read: the 12 code files and `style-settings-colors.md`, plus `homepage-custom-content.html` from the legacy Homepage Custom content field (an empty file when the field is empty). Claude also takes fresh HTML snapshots from reader pages (05).
 
 On the manual path the user pastes each field and snapshot instead (Chrome DevTools > Elements > right-click `<html>` > **Copy outerHTML**), and updates the swatches in `style-settings-colors.md` only if the Style Settings may have changed.
 
@@ -341,7 +341,7 @@ When a build produces an author guide or any doc the customer will follow, two t
 
 **1. Every "the theme does X automatically" claim must name the code that does X.** Documentation written *ahead* of the implementation is worse than stale documentation, because the reader has no way to tell — on one build an author followed the guide verbatim and got nothing, because the sentence described intended behavior the code didn't have yet. Cheap end-of-build check: for each such claim, point at the code. If you can't, it's a promise, not a doc — mark the gap explicitly in the guide or don't ship the sentence.
 
-**2. Verify KnowledgeOwl help-doc links against the LIVE site, never against the local `support-kb` Markdown mirror.** The mirror's file layout does **not** map 1:1 to live URLs — it has standalone `.md` files for topics that are really **anchors inside a parent article**. So "the mirror has a file named `{slug}.md`" is **not** evidence the URL exists; that false confidence shipped **four wrong help links** in an author guide after all were reported "verified." Check each slug against the live site (`https://support.knowledgeowl.com/help/{slug}`, or search the live Support KB) and use the real URL including any `#anchor`. The mirror is fine for content and grep — not for URL validity.
+**2. Verify KnowledgeOwl help-doc links against the LIVE site, never against a `support-kb` Markdown filename** (a connector result's id, or a file in a clone). The filenames do **not** map 1:1 to live URLs: some topics with their own `.md` file are really **anchors inside a parent article**. So "there is a file named `{slug}.md`" is **not** evidence the URL exists; that false confidence shipped **four wrong help links** in an author guide after all were reported "verified." Check each slug against the live site (`https://support.knowledgeowl.com/help/{slug}`, or search the live Support KB) and use the real URL including any `#anchor`. Read the content live too; a local copy goes stale.
 
 *Known mirror paths that are really anchors: `02-VERSION_CONTROL_PROCESS.md` → "Customer-Facing Docs".*
 
@@ -363,7 +363,7 @@ KnowledgeOwl's Style Settings (Customize > Style > Style Settings > Colors) incl
 
 ### Color-Change Checkpoint (mandatory, every version)
 
-Run it for every version; when the palette is untouched it concludes "no changes needed" (see below). Whenever a version adds or changes a **color value** in Custom CSS or any custom code — a hex, `rgb()`/`hsl()`, named color, or a `var()` whose value changed — you MUST reconcile it against the Style Settings before presenting deployment instructions, **without being asked**. The theme CSS these settings generate loads *before* Custom CSS, so leaving them unaligned causes competing color values.
+Run it for every version; when the palette is untouched it concludes "no changes needed". Whenever a version adds or changes a **color value** in Custom CSS or any custom code — a hex, `rgb()`/`hsl()`, named color, or a `var()` whose value changed — you MUST reconcile it against the Style Settings before presenting deployment instructions, **without being asked**. The theme CSS these settings generate loads *before* Custom CSS, so leaving them unaligned causes competing color values.
 
 As part of writing each version's deployment instructions:
 1. **State it in the conversation** (not only in the CHANGES file) as a table covering every affected setting: `| Style Setting | Current value | New value | Why |` — use the "Available Style Settings colors" table below to decide which settings a given color change touches.
@@ -373,8 +373,6 @@ If a version changes colors but **no** Style Setting is affected, say so explici
 
 3. **Contrast-check every token that colors TEXT — measure it, don't eyeball it.** Any color assigned to headings, body text, or links must clear **AA (≥4.5:1)** against its background, and real brand colors routinely fail: a logo terracotta at 4.31:1 and a brand orange at 3.04:1 both look fine in a swatch and are unreadable as body-link text. Use the colour-math helper in `01-KB_CUSTOMIZATION_PROJECT_SETUP.md` §4 and state the measured ratio in the conversation. When the true brand hex fails, darken it, keep the bright original for decorative roles, record **both** values, and comment the deviation inline so a later session doesn't "correct" it back. (Same helper answers "did this color actually change?" via CIEDE2000 — useful when a customer sends revised swatches with no changelog.)
 4. **Verify the Editor Readability Guard** with the editor-simulation harness before the deploy, and state the result ("Editor Readability Guard" below).
-
-**When to update Style Settings:** Any version that changes brand colors, accent colors, or the overall color scheme. Not every version needs this — only those that shift the palette. (The checkpoint above still runs every time: the conversation table, the CHANGES "Style Settings" record, the version's `style-settings-colors.md`, and the Style Settings listed first in the yes-request. When the palette is untouched, it simply concludes with "no changes needed.")
 
 **Available Style Settings colors** (Customize > Style > Style Settings > Colors):
 
@@ -421,8 +419,8 @@ the guard then, and tell the customer how editor headings and links will change.
 
 **Folded into the Color-Change Checkpoint:** whenever a version adds or changes a **text**
 color (heading, link, body, or a `--text-*` token), as part of that checkpoint **confirm the
-guard is present in Custom CSS and that any newly-recolored text element is covered by it** —
-and say so in the conversation (e.g. "Editor Readability Guard present; covers the new link
+guard is present in Custom CSS and covers any newly recolored heading or link** (not body text,
+which it leaves alone on purpose; see below), and say so in the conversation (e.g. "Editor Readability Guard present; covers the new link
 color"). If a build's editor canvas is intentionally not white, adjust the guard's hexes
 rather than removing it.
 
@@ -463,4 +461,4 @@ mechanism.
 | `custom-html-10-right-column.html` | Customize > Style (HTML & CSS) > Custom HTML > Right Column |
 | `widget-custom-css.css` | Settings > Widget > Custom Widget Styles (plus Button Background Color and Button Text Color on the same page). Saved with that page's Save button, not the Style page; `06-PAGE_COVERAGE.md` §3 |
 | `chatbot-custom-css.css` | Settings > AI chatbot > Edit branding > Custom CSS (launcher colors are set in the same window). `06-PAGE_COVERAGE.md` §3 |
-| `homepage-custom-content.html` | Customize > Homepage > Homepage content > Custom content *(legacy field — only some older KBs use it; not the same as `custom-html-5-homepage.html`. Governed by `# Baseline` in `.claude/rules/project.md` — skip the file entirely when it records `empty`.)* |
+| `homepage-custom-content.html` | Customize > Homepage > Homepage content > Custom content *(legacy field — only some older KBs use it; not the same as `custom-html-5-homepage.html`. Every baseline and drift read checks it, even when `# Baseline` in `.claude/rules/project.md` records `empty`.)* |
