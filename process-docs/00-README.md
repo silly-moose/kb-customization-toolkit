@@ -59,7 +59,7 @@ If more than a day has passed, Claude reads the live KB and compares it with the
 3. **Describe the changes you need** — Claude writes the HTML/CSS/JS for you
 4. **Claude creates versioned folders** as it works. Each set of substantial changes gets a new folder like `2026.02.06-v1`, `2026.02.06-v2`, etc., copied from the previous version
 5. **Each version folder includes a `CHANGES_FROM_*.md`** file documenting what changed, which files were modified, and what it deploys
-6. **Claude deploys, after your yes.** It lists exactly what it will save to which KB (a sandbox first, or the live KB), waits for you to say yes, saves through the browser pane, checks that what KO stored matches the files, and records the save in `DEPLOYMENTS.md`. You upload any images (logo, favicon, hero), because the pane has no file picker. If Claude's click on Save is refused, you click Save in the pane; nobody pastes code
+6. **Claude deploys, after your yes.** It lists exactly what it will save to which KB (a sandbox first, or the live KB), waits for you to say yes, saves through the browser pane, checks that what KO stored matches the files, and records the save in `DEPLOYMENTS.md`. You upload any images (logo, favicon, hero). If Claude's click on Save is refused, you click Save in the pane; nobody pastes code
 
 ---
 
